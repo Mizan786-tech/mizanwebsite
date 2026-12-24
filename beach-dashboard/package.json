@@ -1,0 +1,1 @@
+{"name":"beach-dashboard","private":true,"type":"module","scripts":{"test":"node --test tests/*.test.mjs"},"dependencies":{"ical.js":"^2.2.1"}}

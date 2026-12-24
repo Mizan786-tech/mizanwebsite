@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Muizenberg beach report</title>
+<title>Beach and family dashboard</title>
 <style>
 /* Written for old tablets: no CSS grid, no flex gap, no CSS variables. */
 *{box-sizing:border-box;min-width:0}
@@ -50,15 +50,29 @@ body.night{background:#0d2a35;color:#e6f2f5}
 .night button{border-color:#e6f2f5}.night button.on{background:#e6f2f5;color:#10303b}
 .night .wall,.night #tide{background:#173c49;color:#e6f2f5}.night .row{border-color:#31596a}
 @media(max-width:700px){#huts,.two{display:block}.hut{margin-bottom:16px}.two>section{margin-bottom:16px}}
+nav{max-width:1240px;margin:0 auto;padding:10px 16px 0}
+#heard{display:inline-block;margin-left:8px}
+#agenda{display:flex;margin:12px -8px 0}
+#agenda>div{flex:1;margin:0 8px 16px;background:#fff;color:#10303b;border-top:12px solid #c9302c;padding:12px 16px}
+#agenda>div+div{border-color:#a86400}#agenda>div+div+div{border-color:#1565a8}
+.ev{border-bottom:1px solid #d5dfe2;padding:8px 0}.ev:last-child{border:0}
+.ev b{display:block;font-size:20px;line-height:1.25;word-wrap:break-word}
+#setup{background:#fff;color:#10303b;padding:14px 16px;margin:12px 0 20px}
+#setup input{display:block;width:100%;font-size:16px;padding:10px;min-height:44px;border:2px solid #10303b;border-radius:6px;margin:6px 0 8px}
+.night #agenda>div,.night #setup{background:#173c49;color:#e6f2f5}
+[hidden]{display:none!important}
+@media(max-width:700px){#agenda{display:block}#heard{display:block;margin:4px 0}}
 </style>
 </head>
 <body>
+<nav><button id="vBeach" class="on">Beach</button><button id="vFamily">Family</button><button id="ask">Ask</button><span id="heard" role="status"></span></nav>
 <header>
-  <div><h1>Muizenberg beach</h1><div id="date"></div></div>
-  <div><button id="b0" class="on">Today</button><button id="b1">Tomorrow</button><button id="say">Read the report</button></div>
+  <div><h1 id="head">Muizenberg beach</h1><div id="date"></div></div>
+  <div id="beachBtns"><button id="b0" class="on">Today</button><button id="b1">Tomorrow</button><button id="say">Read the report</button></div>
+  <div id="famBtns" hidden><button id="sayFam">Read our day</button></div>
   <div id="clock"></div>
 </header>
-<main>
+<main id="beach">
   <p id="sum">Loading the forecast…</p>
   <div id="huts"></div>
   <section><h2 id="tideT">Tide</h2><svg id="tide" role="img" aria-label="Tide height through the day"></svg></section>
@@ -75,6 +89,19 @@ body.night{background:#0d2a35;color:#e6f2f5}
   <p id="status"></p>
   <footer>Wind and weather: average of the ECMWF, GFS and ICON models. Waves, sea temperature and tide: marine models for False Bay just off the beach, so waves at the shore may be smaller and tide times approximate. All via <a href="https://open-meteo.com/">Open-Meteo</a>. A forecast is no substitute for the lifeguards and flags.</footer>
 </main>
+<main id="family" hidden>
+  <div id="agenda"></div>
+  <p id="calNote"></p>
+  <button id="change" hidden>Change calendar</button>
+  <form id="setup">
+    <h2>Connect a family calendar</h2>
+    <p>On a computer, open Google Calendar, then Settings, choose the calendar, and copy its <b>Secret address in iCal format</b>. Birthdays show if they are events in that calendar.</p>
+    <label for="link">Secret address</label>
+    <input id="link" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics">
+    <button type="submit">Connect</button><button type="button" id="forget">Remove calendar</button>
+    <p>The address is saved on this device only. Anyone else who opens this page sees an empty calendar. Treat the address like a password.</p>
+  </form>
+</main>
 <script src="webcams.js"></script>
 <script>
 (function(){
@@ -90,6 +117,8 @@ function p2(n){return (n<10?'0':'')+n}
 /* Cape Town is always UTC+2, so the tablet's own time zone does not matter. */
 function now(){return new Date(Date.now()+7200000)}
 function dstr(k){var d=new Date(now().getTime()+k*864e5);return d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate())}
+var WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MO=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function nice(s){var d=new Date(s.slice(0,10)+'T00:00:00Z');return WD[d.getUTCDay()]+' '+d.getUTCDate()+' '+MO[d.getUTCMonth()]}
 function hm(h){var m=Math.round(h*60);return p2(Math.floor(m/60))+':'+p2(m%60)}
 function ok(v){return typeof v==='number'&&isFinite(v)}
 function avg(a){var s=0,n=0;a.forEach(function(v){if(ok(v)){s+=v;n++}});return n?s/n:null}
@@ -137,7 +166,7 @@ function tideText(s,date,list){
 function draw(){
  var date=dstr(day),list=tides(date),S=SLOTS.map(function(s){return slot(s,date)}),n=now();
  $('b0').className=day?'':'on';$('b1').className=day?'on':'';
- $('date').textContent=new Date(date+'T00:00:00Z').toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+ if(view==='beach')$('date').textContent=nice(date);
  $('huts').innerHTML=S.map(function(o,i){var s=SLOTS[i],t=tideText(s,date,list);
   function row(l,b,x){return'<div class="row"><i>'+l+'</i><div><b>'+b+'</b><small>'+x+'</small></div></div>'}
   return'<div class="hut"><svg class="roof" viewBox="0 0 100 20" preserveAspectRatio="none"><path fill="'+s.c+'" d="M0 20L50 0l50 20z"/></svg><div class="top" style="background:'+s.c+'"><b>'+s.n+'</b>'+s.t+'<div class="rate">'+o.rate+(o.why?': '+o.why:'')+'</div></div><div class="wall" style="border-color:'+s.c+'">'+
@@ -173,7 +202,7 @@ function drawTide(date,list){
 var FULL={N:'north',NE:'north east',E:'east',SE:'south east',S:'south',SW:'south west',W:'west',NW:'north west'};
 function num(v,d){return ok(v)?String(+v.toFixed(d||0)):'unknown'}
 function report(){
- var date=dstr(day),list=tides(date),out=['Muizenberg beach report for '+$('date').textContent+'.',$('sum').textContent];
+ var date=dstr(day),list=tides(date),out=['Muizenberg beach report for '+nice(date)+'.',$('sum').textContent];
  SLOTS.forEach(function(s){var o=slot(s,date),t=tideText(s,date,list);
   out.push(s.n+'. '+(o.rate==='No rating'?'No rating yet':o.rate+(o.why?', '+o.why:''))+'.');
   if(ok(o.wave))out.push('Waves about '+num(o.wave,1)+' metres.');
@@ -182,17 +211,17 @@ function report(){
   if(ok(o.sea))out.push('Water '+num(o.sea)+' degrees'+(ok(o.air)?', air '+num(o.air)+' degrees':'')+'.')});
  out.push('Check the shark flag at the beach before you swim.');
  return out}
-var talking=0,voices=window.speechSynthesis;
-function hush(){talking=0;if(voices)voices.cancel();$('say').textContent='Read the report'}
-function speak(){
- if(talking){hush();return}
- if(!voices||!window.SpeechSynthesisUtterance){$('say').textContent='No voice on this browser';return}
- voices.cancel();talking=1;$('say').textContent='Stop';
- var q=report(),all=voices.getVoices(),v=null;
+var talking=0,turn=0,voices=window.speechSynthesis;
+function label(t){$('say').textContent=t||'Read the report';$('sayFam').textContent=t||'Read our day'}
+function hush(){talking=0;if(voices)voices.cancel();label()}
+function speak(lines){
+ if(!voices||!window.SpeechSynthesisUtterance){label('No voice on this browser');return}
+ voices.cancel();var id=talking=++turn;label('Stop');
+ var q=lines.slice(),all=voices.getVoices(),v=null;
  ['en-ZA','en-GB','en'].forEach(function(l){if(!v)v=all.filter(function(x){return x.lang.replace('_','-').indexOf(l)===0})[0]});
- (function next(){if(!talking)return;if(!q.length){hush();return}
+ (function next(){if(talking!==id)return;if(!q.length){hush();return}
   var u=new SpeechSynthesisUtterance(q.shift());u.lang=v?v.lang:'en-GB';if(v)u.voice=v;u.rate=0.95;u.onend=next;
-  u.onerror=function(){if(talking){hush();$('say').textContent='Voice failed, tap to retry'}};window._u=u;voices.speak(u)})()}
+  u.onerror=function(){if(talking===id){hush();label('Voice failed, tap to retry')}};window._u=u;voices.speak(u)})()}
 
 function status(){
  var t=Math.min(data.wt||0,data.mt||0),e=$('status'),age=(Date.now()-t)/36e5;
@@ -217,7 +246,71 @@ function cam(){
   d.appendChild(g);d.appendChild(document.createElement('br'))}
  d.appendChild(a);b.appendChild(d)}
 
-$('b0').onclick=function(){hush();day=0;draw()};$('b1').onclick=function(){hush();day=1;draw()};$('say').onclick=speak;if(voices)voices.getVoices();
+/* Family calendar. The link and events stay in this browser's own storage. */
+var fam={},view='beach';
+try{fam=JSON.parse(localStorage.getItem('family1'))||{}}catch(e){}
+function keep(){try{localStorage.setItem('family1',JSON.stringify(fam))}catch(e){fam.unsaved=1}}
+function isBday(e){return /birthday|b-?day|verjaar|\ud83c\udf82/i.test(e.title)}
+function on(d){return(fam.events||[]).filter(function(e){return e.start.slice(0,10)<=d&&(e.end.slice(0,10)>d||(e.end.slice(0,10)===d&&(e.allDay||e.end.slice(11)!=='00:00'||e.start===e.end)))})}
+function when(e,d){if(e.allDay)return'All day';return e.start.slice(0,10)===d?e.start.slice(11):'Continues'}
+function coming(){var a=dstr(1),b=dstr(7);return(fam.events||[]).filter(function(e){var d=e.start.slice(0,10);return d>=a&&d<=b})}
+function bdays(){var a=dstr(0);return(fam.events||[]).filter(function(e){return isBday(e)&&e.start.slice(0,10)>=a}).slice(0,8)}
+function drawFam(){
+ var box=$('agenda'),t=dstr(0);box.innerHTML='';box.hidden=!fam.url;$('change').hidden=!fam.url||!$('setup').hidden;
+ function col(h,list,sub,none){var c=document.createElement('div'),x=document.createElement('h2');x.textContent=h;c.appendChild(x);
+  list.forEach(function(e){var r=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');r.className='ev';b.textContent=e.title;s.textContent=sub(e);r.appendChild(b);r.appendChild(s);c.appendChild(r)});
+  if(!list.length){var p=document.createElement('p');p.textContent=fam.at?none:'Loading…';c.appendChild(p)}box.appendChild(c)}
+ function day2(e){var d=e.start.slice(0,10);return(d===t?'Today':d===dstr(1)?'Tomorrow':nice(d))}
+ col('Today',on(t),function(e){return when(e,t)},'Nothing planned today.');
+ col('Next 7 days',coming(),function(e){return day2(e)+(e.allDay?'':', '+e.start.slice(11))},'Nothing in the next 7 days.');
+ col('Birthdays',bdays(),day2,'No birthdays in the next two months.');
+ var n=$('calNote'),d=new Date((fam.at||0)+72e5);n.textContent=!fam.url?'':(fam.err||'')+(fam.at?' Calendar updated '+d.getUTCDate()+'/'+(d.getUTCMonth()+1)+' at '+p2(d.getUTCHours())+':'+p2(d.getUTCMinutes())+'.':'')+(fam.unsaved?' This browser cannot save the link, so it will be forgotten when the page closes.':'')}
+function loadFam(){
+ if(!fam.url)return;var u=fam.url,x=new XMLHttpRequest();x.open('POST','/api/calendar');x.setRequestHeader('Content-Type','application/json');x.timeout=2e4;
+ function end(m){if(fam.url!==u)return;fam.err=m;keep();drawFam()}
+ x.onload=function(){var j={};try{j=JSON.parse(x.responseText)}catch(e){}
+  if(x.status===200&&j.events){if(fam.url!==u)return;fam.events=j.events;fam.at=Date.now();end('')}
+  else end(j.error==='link'?'That address did not work. Check that you copied the secret address in iCal format.':'Could not reach the calendar. Trying again later.')};
+ x.onerror=x.ontimeout=function(){end('Could not reach the calendar. Trying again later.')};x.send(JSON.stringify({url:u}))}
+function famReport(k){
+ if(!fam.url)return['No family calendar is connected on this device yet.'];
+ if(!fam.at)return['The calendar has not loaded yet.'];
+ function line(e,d){return e.title+(e.allDay?'':d&&e.start.slice(0,10)!==d?', continuing':', at '+e.start.slice(11))+'.'}
+ var o=[],a;
+ if(k==='birthdays'){a=bdays();return a.length?['Coming birthdays.'].concat(a.map(function(e){return e.title+', '+nice(e.start)+'.'})):['No birthdays in the next two months.']}
+ if(k==='week'){a=coming();return a.length?['In the next 7 days.'].concat(a.map(function(e){return nice(e.start)+'. '+line(e)})):['Nothing in the next 7 days.']}
+ var d=dstr(k==='tomorrow'?1:0),w=k==='tomorrow'?'tomorrow':'today';a=on(d);
+ o.push(a.length?(k==='tomorrow'?'Tomorrow, ':'Today, ')+nice(d)+'.':'Nothing planned '+w+'.');
+ return o.concat(a.map(function(e){return line(e,d)}))}
+function show(v){view=v;var f=v==='family';$('family').hidden=!f;$('beach').hidden=f;$('famBtns').hidden=!f;$('beachBtns').hidden=f;$('head').textContent=f?'Family calendar':'Muizenberg beach';
+ $('vFamily').className=f?'on':'';$('vBeach').className=f?'':'on';if(f)$('date').textContent=nice(dstr(0));draw();window.scrollTo(0,0)}
+
+/* Spoken commands: simple key words, heard by the browser's own speech service. */
+function command(said){
+ var t=said.toLowerCase(),tom=/tomorrow/.test(t);
+ if(/\b(stop|quiet|cancel)\b/.test(t)){hush();return true}
+ if(/birthday/.test(t)){show('family');speak(famReport('birthdays'));return true}
+ if(/webcam|camera|\bcam\b/.test(t)){show('beach');$('cam').scrollIntoView();return true}
+ if(/beach|surf|swell|wave|wind|tide|water|weather|muizenberg/.test(t)){day=tom?1:0;show('beach');speak(report());return true}
+ if(/calendar|family|event|plan|what'?s on|what is on|happening|today|tomorrow|week/.test(t)){show('family');speak(famReport(tom?'tomorrow':/week/.test(t)?'week':'today'));return true}
+ return false}
+var Rec=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null;
+function ask(){
+ if(rec){rec.abort();return}
+ if(!Rec){$('heard').textContent='This browser cannot listen. Use the buttons.';return}
+ hush();rec=new Rec();rec.lang='en-ZA';rec.interimResults=false;rec.maxAlternatives=1;$('ask').textContent='Listening…';$('heard').textContent='Say "beach report" or "what\'s on today"';
+ var got=0;
+ rec.onresult=function(e){got=1;var s=e.results[0][0].transcript;$('heard').textContent=command(s)?'Heard: '+s:'Heard "'+s+'". Try "beach report", "what\'s on today" or "birthdays".'};
+ rec.onerror=function(e){got=1;$('heard').textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'Allow the microphone for this page, then try again.':e.error==='aborted'?'':'I did not hear that. Try again.'};
+ rec.onend=function(){rec=null;$('ask').textContent='Ask';if(!got)$('heard').textContent='I did not hear that. Try again.'};
+ try{rec.start()}catch(x){rec=null;$('ask').textContent='Ask'}}
+$('ask').onclick=ask;$('vBeach').onclick=function(){hush();show('beach')};$('vFamily').onclick=function(){hush();show('family')};
+$('setup').onsubmit=function(e){e.preventDefault();var u=$('link').value.replace(/\s/g,'');if(!u)return;fam={url:u};$('link').value='';$('setup').hidden=true;keep();drawFam();loadFam()};
+$('change').onclick=function(){$('setup').hidden=false;drawFam()};
+$('forget').onclick=function(){fam={};try{localStorage.removeItem('family1')}catch(e){}$('setup').hidden=false;drawFam()};
+$('setup').hidden=!!fam.url;drawFam();loadFam();setInterval(loadFam,9e5);setInterval(drawFam,3e5);
+
+$('b0').onclick=function(){hush();day=0;draw()};$('b1').onclick=function(){hush();day=1;draw()};$('say').onclick=function(){if(talking)hush();else speak(report())};$('sayFam').onclick=function(){if(talking)hush();else speak(famReport('today'))};if(voices)voices.getVoices();
 function tick(){var n=now();$('clock').textContent=p2(n.getUTCHours())+':'+p2(n.getUTCMinutes())}
 try{data=JSON.parse(localStorage.getItem('beach1'))||{}}catch(e){}
 function awake(){if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen')['catch'](function(){})}
