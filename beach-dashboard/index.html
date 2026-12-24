@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Muizenberg beach report</title>
+<style>
+/* Written for old tablets: no CSS grid, no flex gap, no CSS variables. */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#cfeaf2;color:#10303b;font:17px/1.4 Roboto,"Helvetica Neue",Arial,sans-serif}
+header,main{max-width:1240px;margin:0 auto;padding:0 16px}
+header{padding-top:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+h1{font-size:34px;line-height:1.05;margin:0}
+h2{font-size:22px;margin:0 0 8px}
+#clock{font-size:34px;font-weight:700}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:2px solid #10303b;background:transparent;color:inherit;border-radius:6px;margin:4px 4px 4px 0;cursor:pointer}
+button.on{background:#10303b;color:#fff}
+button:focus,a:focus{outline:3px solid #d8342a;outline-offset:2px}
+#sum{font-size:21px;margin:10px 0 12px}
+#status{font-size:14px;margin:0}
+#status.old{background:#d8342a;color:#fff;padding:6px 10px;border-radius:6px}
+#huts{display:flex;margin:0 -8px}
+.hut{flex:1;margin:0 8px}
+.roof{display:block;width:100%;height:44px}
+.top{color:#fff;padding:2px 14px 10px;text-align:center}
+.top b{display:block;font-size:23px}
+.rate{font-size:19px;font-weight:700}
+.wall{background:#fff;color:#10303b;padding:4px 14px 10px;border-style:solid;border-width:0 8px 8px}
+.row{border-bottom:1px solid #d5dfe2;padding:7px 0;overflow:hidden}
+.row:last-child{border:0}
+.row i{font-style:normal;float:left;width:74px;padding-top:4px;font-size:15px}
+.row div{margin-left:78px}
+.row b{font-size:23px;line-height:1.2}
+.row small{display:block;font-size:14px;line-height:1.35}
+.arrow{width:22px;height:22px;vertical-align:-3px;margin-left:4px}
+section{margin-top:18px}
+#tide{display:block;width:100%;height:190px;background:#fff;color:#10303b}
+.two{display:flex;margin:0 -8px 20px}
+.two>section{margin-left:8px;margin-right:8px;flex:2}
+.two>section+section{flex:1}
+.cam{position:relative;background:#10303b;color:#fff;padding-bottom:56.25%}
+.cam>*{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.cam .msg{padding:24px}.cam a{color:#fff}
+.flag{overflow:hidden;padding:5px 0}
+.flag span{float:left;width:44px;height:28px;margin-right:12px;border:1px solid #10303b}
+footer{font-size:14px;padding:12px 0 24px}
+a{color:inherit}
+body.night{background:#0d2a35;color:#e6f2f5}
+.night button{border-color:#e6f2f5}.night button.on{background:#e6f2f5;color:#10303b}
+.night .wall,.night #tide{background:#173c49;color:#e6f2f5}.night .row{border-color:#31596a}
+@media(max-width:700px){#huts,.two{display:block}.hut{margin-bottom:16px}.two>section{margin-bottom:16px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Muizenberg beach</h1><div id="date"></div></div>
+  <div><button id="b0" class="on">Today</button><button id="b1">Tomorrow</button><button id="say">Read the report</button></div>
+  <div id="clock"></div>
+</header>
+<main>
+  <p id="sum">Loading the forecast…</p>
+  <div id="huts"></div>
+  <section><h2 id="tideT">Tide</h2><svg id="tide" role="img" aria-label="Tide height through the day"></svg></section>
+  <div class="two">
+    <section><h2>Webcams</h2><div id="tabs"></div><div class="cam" id="cam"></div></section>
+    <section><h2>Shark flags</h2>
+      <p style="margin:0 0 6px">This page cannot show the flag flying now. Look at the beach, or check <a id="shark" href="https://sharkspotters.org.za/">Shark Spotters</a>.</p>
+      <div class="flag"><span style="background:#2e9e4f"></span>Green: spotting conditions are good</div>
+      <div class="flag"><span style="background:#111"></span>Black: spotting conditions are poor</div>
+      <div class="flag"><span style="background:#d8342a"></span>Red: high shark alert</div>
+      <div class="flag"><span style="background:#fff"></span>White with a black shark: get out of the water</div>
+    </section>
+  </div>
+  <p id="status"></p>
+  <footer>Wind and weather: average of the ECMWF, GFS and ICON models. Waves, sea temperature and tide: marine models for False Bay just off the beach, so waves at the shore may be smaller and tide times approximate. All via <a href="https://open-meteo.com/">Open-Meteo</a>. A forecast is no substitute for the lifeguards and flags.</footer>
+</main>
+<script src="webcams.js"></script>
+<script>
+(function(){
+var LAT=-34.108,LON=18.47,TZ='timezone=Africa%2FJohannesburg&forecast_days=3';
+var MODELS=['ecmwf_ifs025','gfs_seamless','icon_seamless'];
+var URLS={
+ w:'https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON+'&hourly=temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index&daily=sunrise,sunset&models='+MODELS.join(',')+'&'+TZ,
+ m:'https://marine-api.open-meteo.com/v1/marine?latitude=-34.12&longitude=18.49&hourly=wave_height,swell_wave_height,swell_wave_period,swell_wave_direction,sea_surface_temperature,sea_level_height_msl&'+TZ};
+var SLOTS=[{n:'Morning',t:'6am to 11am',a:6,b:11,c:'#c9302c'},{n:'Mid-afternoon',t:'12pm to 3pm',a:12,b:15,c:'#a86400'},{n:'Late afternoon',t:'3pm to 6pm',a:15,b:18,c:'#1565a8'}];
+var data={},day=0,picked=0;
+function $(i){return document.getElementById(i)}
+function p2(n){return (n<10?'0':'')+n}
+/* Cape Town is always UTC+2, so the tablet's own time zone does not matter. */
+function now(){return new Date(Date.now()+7200000)}
+function dstr(k){var d=new Date(now().getTime()+k*864e5);return d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate())}
+function hm(h){var m=Math.round(h*60);return p2(Math.floor(m/60))+':'+p2(m%60)}
+function ok(v){return typeof v==='number'&&isFinite(v)}
+function avg(a){var s=0,n=0;a.forEach(function(v){if(ok(v)){s+=v;n++}});return n?s/n:null}
+function top(a){a=a.filter(ok);return a.length?Math.max.apply(null,a):null}
+function low(a){a=a.filter(ok);return a.length?Math.min.apply(null,a):null}
+function r(v,d){return ok(v)?v.toFixed(d||0):'–'}
+function pick(h,key,date,a,b){var o=[];if(h&&h[key])h.time.forEach(function(t,i){var x=+t.slice(11,13);if(t.slice(0,10)===date&&x>=a&&x<=b)o.push(h[key][i])});return o}
+function meanDir(a){var x=0,y=0,n=0;a.forEach(function(v){if(ok(v)){x+=Math.cos(v*Math.PI/180);y+=Math.sin(v*Math.PI/180);n++}});return n?(Math.atan2(y,x)*180/Math.PI+360)%360:null}
+function compass(d){return ok(d)?['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8]:'–'}
+/* The beach faces roughly south-south-east, so wind from the north-north-west blows offshore. */
+function shore(d){if(!ok(d))return'';var x=Math.abs((d-335+540)%360-180);return x<55?'offshore, cleaner waves':x>125?'onshore, choppy':'cross-shore'}
+function arrow(d){return ok(d)?'<svg class="arrow" viewBox="0 0 24 24"><path transform="rotate('+Math.round(d+180)+' 12 12)" fill="currentColor" d="M12 1l7 12h-5v10h-4V13H5z"/></svg>':''}
+
+function slot(s,date){
+ var w=data.w&&data.w.hourly,m=data.m&&data.m.hourly,o={},means=[];
+ function all(k){var a=[];MODELS.forEach(function(x){a=a.concat(pick(w,k+'_'+x,date,s.a,s.b))});return a}
+ MODELS.forEach(function(x){var v=avg(pick(w,'wind_speed_10m_'+x,date,s.a,s.b));if(ok(v))means.push(v)});
+ o.wind=avg(means);o.wlo=low(means);o.whi=top(means);o.gust=top(all('wind_gusts_10m'));o.dir=meanDir(all('wind_direction_10m'));
+ o.air=avg(all('temperature_2m'));o.rain=top(all('precipitation_probability'));o.mm=top(all('precipitation'));o.uv=top(all('uv_index'));
+ o.wave=avg(pick(m,'wave_height',date,s.a,s.b));o.per=avg(pick(m,'swell_wave_period',date,s.a,s.b));
+ o.swell=avg(pick(m,'swell_wave_height',date,s.a,s.b));o.sdir=meanDir(pick(m,'swell_wave_direction',date,s.a,s.b));
+ o.sea=avg(pick(m,'sea_surface_temperature',date,s.a,s.b));
+ var bad=[],mid=[];
+ if(o.wind>=35||o.gust>=60)bad.push('strong wind');else if(o.wind>=20)mid.push('breezy');
+ if(o.wave>=2)bad.push('big waves');else if(o.wave>=1.3)mid.push('sizeable waves');
+ if(o.rain>=50)mid.push('rain likely');
+ o.why=bad.concat(mid).join(', ');
+ o.rate=!ok(o.wind)||!ok(o.wave)?'No rating':bad.length?'Rough':mid.length?'Fair':'Good';
+ return o}
+
+function tides(date){
+ var h=data.m&&data.m.hourly,o=[],v,i;if(!h||!h.sea_level_height_msl)return o;v=h.sea_level_height_msl;
+ for(i=1;i<v.length-1;i++){if(!ok(v[i-1])||!ok(v[i])||!ok(v[i+1]))continue;
+  var hi=v[i]>v[i-1]&&v[i]>=v[i+1],lo=v[i]<v[i-1]&&v[i]<=v[i+1];if(!hi&&!lo)continue;
+  var x=(v[i-1]-v[i+1])/(2*(v[i-1]-2*v[i]+v[i+1])),t=+h.time[i].slice(11,13)+x;
+  if(h.time[i].slice(0,10)===date&&t>=0&&t<24)o.push({hi:hi,t:t,v:v[i]})}
+ return o}
+function tideText(s,date,list){
+ var v=pick(data.m&&data.m.hourly,'sea_level_height_msl',date,s.a,s.b),inside=list.filter(function(x){return x.t>=s.a&&x.t<=s.b});
+ if(!ok(v[0])||!ok(v[v.length-1]))return['–',''];
+ if(inside.length)return[(inside[0].hi?'High ':'Low ')+hm(inside[0].t),inside[0].hi?'rising before, falling after':'falling before, rising after'];
+ var up=v[v.length-1]>v[0],next=list.filter(function(x){return x.t>s.b})[0];
+ return[up?'Rising':'Falling',next?(next.hi?'high at ':'low at ')+hm(next.t):'']}
+
+function draw(){
+ var date=dstr(day),list=tides(date),S=SLOTS.map(function(s){return slot(s,date)}),n=now();
+ $('b0').className=day?'':'on';$('b1').className=day?'on':'';
+ $('date').textContent=new Date(date+'T00:00:00Z').toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+ $('huts').innerHTML=S.map(function(o,i){var s=SLOTS[i],t=tideText(s,date,list);
+  function row(l,b,x){return'<div class="row"><i>'+l+'</i><div><b>'+b+'</b><small>'+x+'</small></div></div>'}
+  return'<div class="hut"><svg class="roof" viewBox="0 0 100 20" preserveAspectRatio="none"><path fill="'+s.c+'" d="M0 20L50 0l50 20z"/></svg><div class="top" style="background:'+s.c+'"><b>'+s.n+'</b>'+s.t+'<div class="rate">'+o.rate+(o.why?': '+o.why:'')+'</div></div><div class="wall" style="border-color:'+s.c+'">'+
+  row('Waves',r(o.wave,1)+' m','Swell '+r(o.swell,1)+' m, '+r(o.per)+' s, from '+compass(o.sdir))+
+  row('Wind',r(o.wind)+' km/h '+compass(o.dir)+arrow(o.dir),'Gusts '+r(o.gust)+', '+shore(o.dir)+'<br>'+(o.whi-o.wlo>10?'Models differ: '+r(o.wlo)+' to '+r(o.whi):'Models agree'))+
+  row('Tide',t[0],t[1])+
+  row('Water',r(o.sea)+'°C',!ok(o.sea)?'':o.sea<15?'cold, full wetsuit':o.sea<19?'cool, wetsuit for longer swims':'comfortable')+
+  row('Air',r(o.air)+'°C','Rain '+(ok(o.rain)?r(o.rain)+'%':r(o.mm,1)+' mm/h')+', UV up to '+r(o.uv))+'</div></div>'}).join('');
+ var rank={Good:0,Fair:1,Rough:2,'No rating':9},best=9,names=[];
+ S.forEach(function(o){best=Math.min(best,rank[o.rate])});
+ S.forEach(function(o,i){if(rank[o.rate]===best)names.push(SLOTS[i].n.toLowerCase())});
+ var who=day?'Tomorrow':'Today';
+ $('sum').textContent=best===9?'The forecast is incomplete. Trying again shortly.':best===2?who+' looks rough all day.':names.length===3?who+' looks '+(best?'fair':'good')+' all day.':who+' is best in the '+names.join(' and ')+'.';
+ drawTide(date,list);
+ var sr=data.w&&data.w.daily,k='_'+MODELS[0],H=n.getUTCHours()+n.getUTCMinutes()/60,up=6,dn=20;
+ if(sr&&sr['sunrise'+k]&&sr['sunrise'+k][0]){up=+sr['sunrise'+k][0].slice(11,13);dn=+sr['sunset'+k][0].slice(11,13)+1}
+ document.body.className=H<up||H>=dn?'night':'';
+ status()}
+
+function drawTide(date,list){
+ var el=$('tide'),W=el.clientWidth||el.parentNode.clientWidth,H=190,v=pick(data.m&&data.m.hourly,'sea_level_height_msl',date,0,23);
+ $('tideT').textContent=list.length?'Tide: '+list.map(function(x){return(x.hi?'high ':'low ')+hm(x.t)}).join(', '):'Tide';
+ if(v.length<24||!v.every(ok)){el.innerHTML='';return}
+ var a=low(v),b=top(v),X=function(h){return h/23*W},Y=function(z){return 150-(z-a)/(b-a||1)*105};
+ var g=SLOTS.map(function(s){return'<rect x="'+X(s.a)+'" width="'+(X(s.b)-X(s.a))+'" y="0" height="6" fill="'+s.c+'"/>'}).join('');
+ g+='<path fill="#1b8a9c" d="M0 '+H+'L'+v.map(function(z,i){return X(i).toFixed(1)+' '+Y(z).toFixed(1)}).join('L')+'L'+W+' '+H+'z"/>';
+ for(var h=3;h<23;h+=3)g+='<text x="'+X(h)+'" y="182" fill="#fff" font-size="14" text-anchor="middle">'+p2(h)+':00</text>';
+ list.forEach(function(t){var x=Math.max(34,Math.min(W-34,X(t.t)));g+='<text x="'+x+'" y="'+(Y(t.v)-9)+'" fill="currentColor" font-size="15" font-weight="700" text-anchor="middle">'+(t.hi?'High ':'Low ')+hm(t.t)+'</text>'});
+ if(!day){var n=now(),x=X(Math.min(23,n.getUTCHours()+n.getUTCMinutes()/60));g+='<path stroke="#d8342a" stroke-width="3" d="M'+x+' 6V'+H+'"/><text x="'+(x>W-50?x-6:x+6)+'" y="22" text-anchor="'+(x>W-50?'end':'start')+'" fill="currentColor" font-size="14" font-weight="700">Now</text>'}
+ el.innerHTML=g}
+
+/* Spoken report, in whatever voice the tablet has installed. */
+var FULL={N:'north',NE:'north east',E:'east',SE:'south east',S:'south',SW:'south west',W:'west',NW:'north west'};
+function num(v,d){return ok(v)?String(+v.toFixed(d||0)):'unknown'}
+function report(){
+ var date=dstr(day),list=tides(date),out=['Muizenberg beach report for '+$('date').textContent+'.',$('sum').textContent];
+ SLOTS.forEach(function(s){var o=slot(s,date),t=tideText(s,date,list);
+  out.push(s.n+'. '+(o.rate==='No rating'?'No rating yet':o.rate+(o.why?', '+o.why:''))+'.');
+  if(ok(o.wave))out.push('Waves about '+num(o.wave,1)+' metres.');
+  if(ok(o.wind))out.push('Wind '+num(o.wind)+' kilometres an hour from the '+FULL[compass(o.dir)]+', gusting to '+num(o.gust)+'.');
+  if(t[0]!=='–')out.push('Tide: '+t[0]+(t[1]?', '+t[1]:'')+'.');
+  if(ok(o.sea))out.push('Water '+num(o.sea)+' degrees'+(ok(o.air)?', air '+num(o.air)+' degrees':'')+'.')});
+ out.push('Check the shark flag at the beach before you swim.');
+ return out}
+var talking=0,voices=window.speechSynthesis;
+function hush(){talking=0;if(voices)voices.cancel();$('say').textContent='Read the report'}
+function speak(){
+ if(talking){hush();return}
+ if(!voices||!window.SpeechSynthesisUtterance){$('say').textContent='No voice on this browser';return}
+ voices.cancel();talking=1;$('say').textContent='Stop';
+ var q=report(),all=voices.getVoices(),v=null;
+ ['en-ZA','en-GB','en'].forEach(function(l){if(!v)v=all.filter(function(x){return x.lang.replace('_','-').indexOf(l)===0})[0]});
+ (function next(){if(!talking)return;if(!q.length){hush();return}
+  var u=new SpeechSynthesisUtterance(q.shift());u.lang=v?v.lang:'en-GB';if(v)u.voice=v;u.rate=0.95;u.onend=next;
+  u.onerror=function(){if(talking){hush();$('say').textContent='Voice failed, tap to retry'}};window._u=u;voices.speak(u)})()}
+
+function status(){
+ var t=Math.min(data.wt||0,data.mt||0),e=$('status'),age=(Date.now()-t)/36e5;
+ e.className=!t||age>3?'old':'';
+ if(!t){e.textContent=data.tried?'Could not load all of the forecast. Check the Wi-Fi. Retrying every few minutes.':'Loading…';return}
+ var d=new Date(t+7200000);e.textContent=(age>3?'Old forecast, check the Wi-Fi. ':'')+'Forecast updated '+d.getUTCDate()+'/'+(d.getUTCMonth()+1)+' at '+p2(d.getUTCHours())+':'+p2(d.getUTCMinutes())+'. Refreshes every 30 minutes.'}
+function get(k){
+ var x=new XMLHttpRequest();x.open('GET',URLS[k]);x.timeout=30000;
+ x.onload=function(){try{var j=JSON.parse(x.responseText);if(x.status===200&&j.hourly){data[k]=j;data[k+'t']=Date.now();try{localStorage.setItem('beach1',JSON.stringify(data))}catch(e){}}}catch(e){}done()};
+ x.onerror=x.ontimeout=done;x.send();
+ function done(){data.tried=1;draw();if(!data[k+'t']||Date.now()-data[k+'t']>18e5)setTimeout(function(){get(k)},18e4)}}
+function load(){get('w');get('m')}
+
+function cam(){
+ var c=(window.WEBCAMS||[])[picked],b=$('cam');b.innerHTML='';$('tabs').innerHTML='';
+ (window.WEBCAMS||[]).forEach(function(w,i){var t=document.createElement('button');t.textContent=w.name;t.className=i===picked?'on':'';t.onclick=function(){picked=i;cam()};$('tabs').appendChild(t)});
+ if(!c)return;
+ if(c.embed){var f=document.createElement('iframe');f.src=c.embed;f.allow='autoplay; fullscreen';f.allowFullscreen=true;f.title=c.name;b.appendChild(f)}
+ else{var d=document.createElement('div'),a=document.createElement('a');d.className='msg';a.href=c.page;a.textContent='Open '+c.name;d.appendChild(a);b.appendChild(d)}}
+
+$('b0').onclick=function(){hush();day=0;draw()};$('b1').onclick=function(){hush();day=1;draw()};$('say').onclick=speak;if(voices)voices.getVoices();
+function tick(){var n=now();$('clock').textContent=p2(n.getUTCHours())+':'+p2(n.getUTCMinutes())}
+try{data=JSON.parse(localStorage.getItem('beach1'))||{}}catch(e){}
+function awake(){if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen')['catch'](function(){})}
+document.addEventListener('visibilitychange',awake);awake();
+tick();setInterval(tick,5000);setInterval(draw,3e5);setInterval(load,18e5);
+window.addEventListener('resize',draw);
+if(data.w||data.m)draw();cam();load();
+})();
+</script>
+</body>
+</html>
