@@ -41,7 +41,7 @@ section{margin-top:18px}
 .two>section+section{flex:1}
 .cam{position:relative;background:#10303b;color:#fff;padding-bottom:56.25%}
 .cam>*{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
-.cam .msg{padding:24px}.cam a{color:#fff}
+.cam .msg{padding:24px}.cam a{color:#fff}.cam .play{background:#d8342a;border-color:#d8342a;color:#fff;font-size:20px;min-height:56px;margin-bottom:16px}
 .flag{overflow:hidden;padding:5px 0}
 .flag span{float:left;width:44px;height:28px;margin-right:12px;border:1px solid #10303b}
 footer{font-size:14px;padding:12px 0 24px}
@@ -142,10 +142,10 @@ function draw(){
   function row(l,b,x){return'<div class="row"><i>'+l+'</i><div><b>'+b+'</b><small>'+x+'</small></div></div>'}
   return'<div class="hut"><svg class="roof" viewBox="0 0 100 20" preserveAspectRatio="none"><path fill="'+s.c+'" d="M0 20L50 0l50 20z"/></svg><div class="top" style="background:'+s.c+'"><b>'+s.n+'</b>'+s.t+'<div class="rate">'+o.rate+(o.why?': '+o.why:'')+'</div></div><div class="wall" style="border-color:'+s.c+'">'+
   row('Waves',r(o.wave,1)+' m','Swell '+r(o.swell,1)+' m, '+r(o.per)+' s, from '+compass(o.sdir))+
-  row('Wind',r(o.wind)+' km/h '+compass(o.dir)+arrow(o.dir),'Gusts '+r(o.gust)+', '+shore(o.dir)+'<br>'+(o.whi-o.wlo>10?'Models differ: '+r(o.wlo)+' to '+r(o.whi):'Models agree'))+
+  row('Wind',!ok(o.wind)?'–':r(o.wind)+' km/h '+compass(o.dir)+arrow(o.dir),!ok(o.wind)?'not loaded yet':'Gusts '+r(o.gust)+', '+shore(o.dir)+'<br>'+(o.whi-o.wlo>10?'Models differ: '+r(o.wlo)+' to '+r(o.whi):'Models agree'))+
   row('Tide',t[0],t[1])+
   row('Water',r(o.sea)+'°C',!ok(o.sea)?'':o.sea<15?'cold, full wetsuit':o.sea<19?'cool, wetsuit for longer swims':'comfortable')+
-  row('Air',r(o.air)+'°C','Rain '+(ok(o.rain)?r(o.rain)+'%':r(o.mm,1)+' mm/h')+', UV up to '+r(o.uv))+'</div></div>'}).join('');
+  row('Air',!ok(o.air)?'–':r(o.air)+'°C',!ok(o.air)?'not loaded yet':'Rain '+(ok(o.rain)?r(o.rain)+'%':r(o.mm,1)+' mm/h')+', UV up to '+r(o.uv))+'</div></div>'}).join('');
  var rank={Good:0,Fair:1,Rough:2,'No rating':9},best=9,names=[];
  S.forEach(function(o){best=Math.min(best,rank[o.rate])});
  S.forEach(function(o,i){if(rank[o.rate]===best)names.push(SLOTS[i].n.toLowerCase())});
@@ -197,7 +197,7 @@ function speak(){
 function status(){
  var t=Math.min(data.wt||0,data.mt||0),e=$('status'),age=(Date.now()-t)/36e5;
  e.className=!t||age>3?'old':'';
- if(!t){e.textContent=data.tried?'Could not load all of the forecast. Check the Wi-Fi. Retrying every few minutes.':'Loading…';return}
+ if(!t){e.textContent=data.tried?'Could not load all of the forecast. The Wi-Fi may be down or the weather service busy. Retrying every few minutes.':'Loading…';return}
  var d=new Date(t+7200000);e.textContent=(age>3?'Old forecast, check the Wi-Fi. ':'')+'Forecast updated '+d.getUTCDate()+'/'+(d.getUTCMonth()+1)+' at '+p2(d.getUTCHours())+':'+p2(d.getUTCMinutes())+'. Refreshes every 30 minutes.'}
 function get(k){
  var x=new XMLHttpRequest();x.open('GET',URLS[k]);x.timeout=30000;
@@ -210,8 +210,12 @@ function cam(){
  var c=(window.WEBCAMS||[])[picked],b=$('cam');b.innerHTML='';$('tabs').innerHTML='';
  (window.WEBCAMS||[]).forEach(function(w,i){var t=document.createElement('button');t.textContent=w.name;t.className=i===picked?'on':'';t.onclick=function(){picked=i;cam()};$('tabs').appendChild(t)});
  if(!c)return;
- if(c.embed){var f=document.createElement('iframe');f.src=c.embed;f.allow='autoplay; fullscreen';f.allowFullscreen=true;f.title=c.name;b.appendChild(f)}
- else{var d=document.createElement('div'),a=document.createElement('a');d.className='msg';a.href=c.page;a.textContent='Open '+c.name;d.appendChild(a);b.appendChild(d)}}
+ var d=document.createElement('div'),a=document.createElement('a');d.className='msg';
+ a.href=c.page;a.textContent='Open the '+c.name+' page';
+ if(c.youtube){var g=document.createElement('button');g.textContent='Play '+c.name+' live';g.className='play';
+  g.onclick=function(){var f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+c.youtube+'?autoplay=1&mute=1&playsinline=1';f.allow='autoplay; fullscreen; encrypted-media';f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');f.allowFullscreen=true;f.title=c.name+' webcam';b.innerHTML='';b.appendChild(f)};
+  d.appendChild(g);d.appendChild(document.createElement('br'))}
+ d.appendChild(a);b.appendChild(d)}
 
 $('b0').onclick=function(){hush();day=0;draw()};$('b1').onclick=function(){hush();day=1;draw()};$('say').onclick=speak;if(voices)voices.getVoices();
 function tick(){var n=now();$('clock').textContent=p2(n.getUTCHours())+':'+p2(n.getUTCMinutes())}
