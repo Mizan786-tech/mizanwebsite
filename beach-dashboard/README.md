@@ -15,5 +15,8 @@ the calendar needs the function in `netlify/functions`.
 - Ask button: "beach report", "beach report for tomorrow", "what's on today",
   "what's on tomorrow", "this week", "birthdays", "webcam", "stop". Needs Chrome, a
   microphone and an https address. Chrome sends the speech to Google to recognise it.
+- "Hey Anas" switch: off by default. While on, the page listens all the time (Chrome sends
+  that sound to Google) and acts only on what follows the name.
+- City services: poster details and phone numbers are in `public/services.js`.
 
 Tests: `npm install && npm test`

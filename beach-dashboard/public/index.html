@@ -60,12 +60,21 @@ nav{max-width:1240px;margin:0 auto;padding:10px 16px 0}
 #setup{background:#fff;color:#10303b;padding:14px 16px;margin:12px 0 20px}
 #setup input{display:block;width:100%;font-size:16px;padding:10px;min-height:44px;border:2px solid #10303b;border-radius:6px;margin:6px 0 8px}
 .night #agenda>div,.night #setup{background:#173c49;color:#e6f2f5}
+#answer{background:#10303b;color:#fff;padding:14px 18px;margin:12px 0 0}
+#answer a{color:#fff}#answer .big{display:block;font-size:36px;font-weight:700;line-height:1.2;margin:4px 0}
+#cards{display:flex;flex-wrap:wrap;margin:12px -8px 0}
+#cards>div{width:50%;padding:0 8px 16px}
+.card{height:100%;background:#fff;color:#10303b;border-top:12px solid #1565a8;padding:12px 16px}
+.it{border-bottom:1px solid #d5dfe2;padding:7px 0;overflow:hidden}.it b{float:right;margin-left:12px}
+.it.hit{background:#ffe08a;color:#10303b;margin:0 -8px;padding:7px 8px}
+.call{margin:10px 0 0}.call a{font-weight:700;font-size:20px;white-space:nowrap}
+.night .card{background:#173c49;color:#e6f2f5}.night .it{border-color:#31596a}
 [hidden]{display:none!important}
-@media(max-width:700px){#agenda{display:block}#heard{display:block;margin:4px 0}}
+@media(max-width:700px){#agenda{display:block}#cards>div{width:100%}#answer .big{font-size:28px}#heard{display:block;margin:4px 0}}
 </style>
 </head>
 <body>
-<nav><button id="vBeach" class="on">Beach</button><button id="vFamily">Family</button><button id="ask">Ask</button><span id="heard" role="status"></span></nav>
+<nav><button id="vBeach" class="on">Beach</button><button id="vFamily">Family</button><button id="vCity">City services</button><button id="ask">Ask</button><button id="ears" aria-pressed="false">Hey Anas: off</button><span id="heard" role="status"></span></nav>
 <header>
   <div><h1 id="head">Muizenberg beach</h1><div id="date"></div></div>
   <div id="beachBtns"><button id="b0" class="on">Today</button><button id="b1">Tomorrow</button><button id="say">Read the report</button></div>
@@ -102,7 +111,13 @@ nav{max-width:1240px;margin:0 auto;padding:10px 16px 0}
     <p>The address is saved on this device only. Anyone else who opens this page sees an empty calendar. Treat the address like a password.</p>
   </form>
 </main>
+<main id="city" hidden>
+  <div id="answer" hidden></div>
+  <div id="cards"></div>
+  <p id="cityNote"></p>
+</main>
 <script src="webcams.js"></script>
+<script src="services.js"></script>
 <script>
 (function(){
 var LAT=-34.108,LON=18.47,TZ='timezone=Africa%2FJohannesburg&forecast_days=3';
@@ -213,10 +228,10 @@ function report(){
  return out}
 var talking=0,turn=0,voices=window.speechSynthesis;
 function label(t){$('say').textContent=t||'Read the report';$('sayFam').textContent=t||'Read our day'}
-function hush(){talking=0;if(voices)voices.cancel();label()}
+function hush(){talking=0;if(voices)voices.cancel();label();earsSoon()}
 function speak(lines){
  if(!voices||!window.SpeechSynthesisUtterance){label('No voice on this browser');return}
- voices.cancel();var id=talking=++turn;label('Stop');
+ voices.cancel();var id=talking=++turn;closeEar();label('Stop');
  var q=lines.slice(),all=voices.getVoices(),v=null;
  ['en-ZA','en-GB','en'].forEach(function(l){if(!v)v=all.filter(function(x){return x.lang.replace('_','-').indexOf(l)===0})[0]});
  (function next(){if(talking!==id)return;if(!q.length){hush();return}
@@ -282,29 +297,88 @@ function famReport(k){
  var d=dstr(k==='tomorrow'?1:0),w=k==='tomorrow'?'tomorrow':'today';a=on(d);
  o.push(a.length?(k==='tomorrow'?'Tomorrow, ':'Today, ')+nice(d)+'.':'Nothing planned '+w+'.');
  return o.concat(a.map(function(e){return line(e,d)}))}
-function show(v){view=v;var f=v==='family';$('family').hidden=!f;$('beach').hidden=f;$('famBtns').hidden=!f;$('beachBtns').hidden=f;$('head').textContent=f?'Family calendar':'Muizenberg beach';
- $('vFamily').className=f?'on':'';$('vBeach').className=f?'':'on';if(f)$('date').textContent=nice(dstr(0));draw();window.scrollTo(0,0)}
+var VIEWS={beach:['vBeach','Muizenberg beach'],family:['vFamily','Family calendar'],city:['vCity','City services, Ward 60']};
+function show(v){view=v;for(var k in VIEWS){$(k).hidden=k!==v;$(VIEWS[k][0]).className=k===v?'on':''}
+ $('famBtns').hidden=v!=='family';$('beachBtns').hidden=v!=='beach';$('head').textContent=VIEWS[v][1];
+ if(v!=='beach')$('date').textContent=nice(dstr(0));draw();window.scrollTo(0,0)}
+
+/* City services. The details live in services.js. */
+var CITY=window.SERVICES;
+function el(tag,cls,text){var x=document.createElement(tag);if(cls)x.className=cls;if(text)x.textContent=text;return x}
+function phone(c,cls){var a=el('a',cls,c.num);a.href=c.wa?'https://wa.me/'+c.wa:'tel:'+c.num.replace(/\s/g,'');return a}
+function drawCity(hit){
+ $('cards').innerHTML='';
+ CITY.groups.forEach(function(g){var w=el('div'),c=el('div','card'),k=CITY.contacts[g.contact],p=el('p','call',k.name+': ');c.appendChild(el('h2','',g.name));
+  g.items.forEach(function(i){var r=el('div','it'+(i===hit?' hit':''));r.appendChild(el('b','',i.time));r.appendChild(el('span','',i.name));c.appendChild(r)});
+  p.appendChild(phone(k));c.appendChild(p);w.appendChild(c);$('cards').appendChild(w)});
+ var n=$('cityNote'),l=el('a','','capetown.gov.za/ServiceRequests');n.innerHTML='';l.href=CITY.site;
+ n.appendChild(document.createTextNode('All requests: '+CITY.contacts.city.name+' '));n.appendChild(phone(CITY.contacts.city));
+ n.appendChild(document.createTextNode(', or log online at '));n.appendChild(l);n.appendChild(document.createTextNode('. '+CITY.contacts.emergency.name+': '));n.appendChild(phone(CITY.contacts.emergency));
+ n.appendChild(document.createTextNode('. '+CITY.contacts.emergency.note+' '+CITY.source))}
+function answer(title,c,after){var b=$('answer');b.innerHTML='';b.hidden=!title;if(!title)return;b.appendChild(el('strong','',title));b.appendChild(phone(c,'big'));b.appendChild(el('span','',c.name+(after?'. '+after:'')))}
+function digits(n){return n.replace(/\s/g,', ').replace(/(\d)(?=\d)/g,'$1 ')}
+function findIssue(t){var hit=null;
+ [true,false].forEach(function(first){CITY.groups.forEach(function(g){g.items.forEach(function(i){if(!hit&&!!i.first===first&&i.ask.test(t))hit={g:g,i:i}})})});return hit}
+function city(t){
+ var C=CITY.contacts,c,h;
+ if(/emergency|ambulance|\bfire\b|fire brigade/.test(t)){c=C.emergency;show('city');drawCity();answer('Emergency',c,c.note);speak(['For an emergency, call '+digits(c.num)+'.',c.note]);return true}
+ h=findIssue(t);
+ if(h){c=C[h.g.contact];show('city');drawCity(h.i);answer(h.i.name,c,'Target time: '+h.i.time+'.');
+  speak(['For '+(h.i.say||h.i.name.toLowerCase())+', contact the '+c.name+' on '+digits(c.num)+'.','The target time is '+h.i.time+'.']);return true}
+ if(/who (do|should|can|must|to|is|will)|contact|report (a|an|the)\b|council|municipal|city services|city of cape town|service request|call cent/.test(t)){
+  c=C.city;show('city');drawCity();answer('Report an issue to the City',c);speak(['Call the '+c.name+' on '+digits(c.num)+', or tell me the problem, for example, water leak.']);return true}
+ return false}
+drawCity();
 
 /* Spoken commands: simple key words, heard by the browser's own speech service. */
 function command(said){
  var t=said.toLowerCase(),tom=/tomorrow/.test(t);
  if(/\b(stop|quiet|cancel)\b/.test(t)){hush();return true}
+ if(city(t))return true;
  if(/birthday/.test(t)){show('family');speak(famReport('birthdays'));return true}
  if(/webcam|camera|\bcam\b/.test(t)){show('beach');$('cam').scrollIntoView();return true}
  if(/beach|surf|swell|wave|wind|tide|water|weather|muizenberg/.test(t)){day=tom?1:0;show('beach');speak(report());return true}
  if(/calendar|family|event|plan|what'?s on|what is on|happening|today|tomorrow|week/.test(t)){show('family');speak(famReport(tom?'tomorrow':/week/.test(t)?'week':'today'));return true}
  return false}
 var Rec=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null;
+/* "Hey Anas": while switched on, the browser listens all the time and acts only on
+   what follows the name. The other spellings are how the browser may hear it. */
+var WAKE=/\b(?:hey|hi|hay|okay|ok|salaam|salam)[ ,]+(?:an+a+s+|an+us+|an+is+|en+[aeiou]s+|an+a'?s|honou?rs|a nurse|on us)\b[ ,.!?]*/i;
+var earsOn=false,ear=null,earTimer=0,armed=0,lastSaid='',lastAt=0,wait=400;
+try{earsOn=localStorage.getItem('ears1')==='1'}catch(e){}
+function closeEar(){clearTimeout(earTimer);if(ear){var e=ear;ear=null;e.onresult=e.onend=e.onerror=null;try{e.abort()}catch(x){}}}
+function earsSoon(){clearTimeout(earTimer);if(earsOn)earTimer=setTimeout(openEar,wait)}
+function setEars(v,msg){earsOn=v;armed=0;try{localStorage.setItem('ears1',v?'1':'0')}catch(e){}
+ $('ears').textContent='Hey Anas: '+(v?'on':'off');$('ears').className=v?'on':'';$('ears').setAttribute('aria-pressed',v);
+ $('heard').textContent=msg||(v?'Listening. Say "Hey Anas, beach report".':'');if(v)earsSoon();else closeEar()}
+function openEar(){
+ if(!earsOn||ear||rec||talking||document.hidden)return;
+ var e=ear=new Rec();e.lang='en-ZA';e.continuous=true;e.interimResults=false;
+ e.onresult=function(r){wait=400;for(var i=r.resultIndex||0;i<r.results.length;i++)if(r.results[i].isFinal!==false&&ear===e)overhear(r.results[i][0].transcript)};
+ e.onerror=function(x){if(x.error==='not-allowed'||x.error==='service-not-allowed'||x.error==='audio-capture'){ear=null;setEars(false,'Allow the microphone for this page, then switch Hey Anas on again.')}else if(x.error!=='no-speech')wait=Math.min(wait*2,3e4)};
+ e.onend=function(){if(ear===e){ear=null;earsSoon()}};
+ try{e.start()}catch(x){ear=null;wait=Math.min(wait*2,3e4);earsSoon()}}
+function overhear(said){
+ var t=said.trim(),n=Date.now(),m=WAKE.exec(t);
+ if(t===lastSaid&&n-lastAt<2500)return;lastSaid=t;lastAt=n;
+ if(m)t=t.slice(m.index+m[0].length);else if(n>armed)return;
+ if(t.length<2){armed=n+8e3;$('heard').textContent='Yes? Go ahead.';return}
+ armed=0;
+ $('heard').textContent=command(t)?'Heard: '+t:'Heard "'+t+'". Try "beach report", "what\'s on today" or "who do I call about a water leak".'}
+document.addEventListener('visibilitychange',function(){if(document.hidden)closeEar();else earsSoon()});
+$('ears').onclick=function(){if(!Rec){$('heard').textContent='This browser cannot listen. Use the buttons.';return}setEars(!earsOn)};
 function ask(){
+ if(earsOn&&Rec){if(talking)hush();armed=Date.now()+1e4;$('heard').textContent='Go ahead.';earsSoon();return}
  if(rec){rec.abort();return}
  if(!Rec){$('heard').textContent='This browser cannot listen. Use the buttons.';return}
  hush();rec=new Rec();rec.lang='en-ZA';rec.interimResults=false;rec.maxAlternatives=1;$('ask').textContent='Listening…';$('heard').textContent='Say "beach report" or "what\'s on today"';
  var got=0;
- rec.onresult=function(e){got=1;var s=e.results[0][0].transcript;$('heard').textContent=command(s)?'Heard: '+s:'Heard "'+s+'". Try "beach report", "what\'s on today" or "birthdays".'};
+ rec.onresult=function(e){got=1;var s=e.results[0][0].transcript;$('heard').textContent=command(s)?'Heard: '+s:'Heard "'+s+'". Try "beach report", "what\'s on today" or "who do I call about a water leak".'};
  rec.onerror=function(e){got=1;$('heard').textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'Allow the microphone for this page, then try again.':e.error==='aborted'?'':'I did not hear that. Try again.'};
  rec.onend=function(){rec=null;$('ask').textContent='Ask';if(!got)$('heard').textContent='I did not hear that. Try again.'};
  try{rec.start()}catch(x){rec=null;$('ask').textContent='Ask'}}
-$('ask').onclick=ask;$('vBeach').onclick=function(){hush();show('beach')};$('vFamily').onclick=function(){hush();show('family')};
+$('ask').onclick=ask;$('vBeach').onclick=function(){hush();show('beach')};$('vFamily').onclick=function(){hush();show('family')};$('vCity').onclick=function(){hush();answer();drawCity();show('city')};
+if(earsOn&&Rec)setEars(true);
 $('setup').onsubmit=function(e){e.preventDefault();var u=$('link').value.replace(/\s/g,'');if(!u)return;fam={url:u};$('link').value='';$('setup').hidden=true;keep();drawFam();loadFam()};
 $('change').onclick=function(){$('setup').hidden=false;drawFam()};
 $('forget').onclick=function(){fam={};try{localStorage.removeItem('family1')}catch(e){}$('setup').hidden=false;drawFam()};
