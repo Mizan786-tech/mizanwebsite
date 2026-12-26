@@ -238,8 +238,7 @@ body.night{background:#0b2238;color:#e9f4fa}.night .wall,.night #tide,.night .pa
 <script src="services.js"></script>
 <script>
 (function(){
-/* One day more than shown: until 2am the service still counts from yesterday. */
-var BE=window.BEACHES[0],TZ='timezone=Africa%2FJohannesburg&forecast_days=11';
+var BE=window.BEACHES[0],TZ='timezone=Africa%2FJohannesburg&forecast_days=10';
 var MODELS=['ecmwf_ifs025','gfs_seamless','icon_seamless'];
 function urls(b){var q=b.sea||[b.lat,b.lon];return{
  w:'https://api.open-meteo.com/v1/forecast?latitude='+b.lat+'&longitude='+b.lon+'&hourly=temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index&daily=sunrise,sunset&models='+MODELS.join(',')+'&'+TZ,
@@ -315,7 +314,7 @@ function drawTen(){
  var h='';for(var k=0;k<10;k++){var o=daySum(k);
   if(k===5)h+='<h3>Less certain</h3>';if(k===7)h+='<h3>Rough guide only</h3>';
   h+='<button class="dr '+(o.rate==='No rating'?'':o.rate)+(k===day?' on':'')+'" data-k="'+k+'"><span><b>'+(k===0?'Today':k===1?'Tomorrow':nice(o.date))+'</b>'+o.rate+' '+o.when+'</span><span class="nums">'+
-   (o.wave?'Waves '+range(o.wave,1,' m'):'Waves not loaded')+'<br>'+(o.wind?'Wind '+range(o.wind,0,' km/h')+' '+compass(o.dir):'Wind not loaded')+'<br>'+(o.air?'Air '+range(o.air,0,'°C')+(o.rain?', rain '+r(o.rain[1])+'%':''):'')+'</span></button>'}
+   (o.wave?'Waves '+range(o.wave,1,' m'):(data.m?'Waves not out yet':'Waves not loaded'))+'<br>'+(o.wind?'Wind '+range(o.wind,0,' km/h')+' '+compass(o.dir):(data.w?'Wind not out yet':'Wind not loaded'))+'<br>'+(o.air?'Air '+range(o.air,0,'°C')+(o.rain?', rain '+r(o.rain[1])+'%':''):'')+'</span></button>'}
  $('tenL').innerHTML=h}
 $('tenL').onclick=function(e){var x=e.target;while(x&&x!==this&&!x.getAttribute('data-k'))x=x.parentNode;if(!x||x===this)return;hush();day=+x.getAttribute('data-k');draw();window.scrollTo(0,0)};
 function tenReport(){var out=['Ten day report for '+BE.name+'.'],any=0;
@@ -393,7 +392,7 @@ function loadBest(){
     return{wind:avg(g(w,'wind_speed_10m')),gust:top(g(w,'wind_gusts_10m')),rain:top(g(w,'precipitation_probability')),wave:avg(g(m,'wave_height')),sea:avg(g(m,'sea_surface_temperature'))}})})});
    BEST={at:Date.now(),d:dstr(0),R:R};try{localStorage.setItem('best1',JSON.stringify(BEST))}catch(e){}}
   BEST.tried=1;drawBest()}
- var z='&timezone=Africa%2FJohannesburg&forecast_days=3';
+ var z='&timezone=Africa%2FJohannesburg&forecast_days=2';
  ask1('https://api.open-meteo.com/v1/forecast?latitude='+list(0)+'&longitude='+list(1)+'&hourly=wind_speed_10m,wind_gusts_10m,precipitation_probability'+z,function(j){W=j});
  ask1('https://marine-api.open-meteo.com/v1/marine?latitude='+list(0,1)+'&longitude='+list(1,1)+'&hourly=wave_height,sea_surface_temperature'+z,function(j){M=j})}
 /* Lower is better: light wind, small waves, warm water, little chance of rain. */
