@@ -164,7 +164,7 @@ body.night{background:#0b2238;color:#e9f4fa}.night .wall,.night #tide,.night .pa
 <body>
 <div id="hero">
 <nav><div id="top"><div id="bar"><button id="menu" aria-expanded="false" aria-controls="list"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M3 5h18M3 12h18M3 19h18"/></svg><span id="menuT">Menu</span></button>
-<div id="list" hidden><button id="vBeach" class="on">Beach report</button><button id="vFamily">Family calendar</button><button id="vSalaah">Salaah, Hijri and moon</button><button id="vCity">City services</button><button id="ears" aria-pressed="false">Hey Anas: off</button></div></div><button id="ask" aria-expanded="false" aria-controls="askForm">Ask</button><div id="clock"></div></div>
+<div id="list" hidden><button id="vBeach" class="on">Beach report</button><button id="vFamily">Family calendar</button><button id="vSalaah">Salaah, Hijri and moon</button><button id="vHalaal">Halaal and masjid nearby</button><button id="vCity">City services</button><button id="ears" aria-pressed="false">Hey Anas: off</button></div></div><button id="ask" aria-expanded="false" aria-controls="askForm">Ask</button><div id="clock"></div></div>
 <form id="askForm" hidden><label for="q">Ask a question</label><div><input id="q" type="text" autocomplete="off" enterkeyhint="go" placeholder="Try: water leak"><button type="submit">Go</button></div></form>
 <span id="heard" role="status"></span>
 </nav>
@@ -646,6 +646,8 @@ drawCity();
 function command(said){
  var t=said.toLowerCase(),tom=/tomorrow/.test(t);
  if(/\b(stop|quiet|cancel)\b/.test(t)){hush();return true}
+ if(/mas+[ji]+d\b|mosque|(sala+h?|prayer|jama+t) (khaa?na+h?|room|facilit)/.test(t)&&!/\btimes?\b|\bwhen\b/.test(t)){location.href='/halaal/#masjid';return true}
+ if(/\bhal+aa?l\b|restaurant|take ?-?aways?\b|coffee shop|ice cream|(where|place|somewhere).*\beat\b/.test(t)){location.href='/halaal/';return true}
  if(city(t))return true;
  if(salCommand(t,tom))return true;
  if(/birthday/.test(t)){show('family');speak(famReport('birthdays'));return true}
@@ -717,7 +719,7 @@ function menu(open){$('list').hidden=!open;$('menu').setAttribute('aria-expanded
 $('menu').onclick=function(e){e.stopPropagation();menu($('list').hidden)};
 document.addEventListener('click',function(e){if(e.target!==$('ears'))menu(false)});
 document.addEventListener('keydown',function(e){if((e.key==='Escape'||e.key==='Esc')&&!$('list').hidden){menu(false);$('menu').focus()}});
-$('ask').onclick=function(){var open=$('askForm').hidden;askBox(open);if(!open){if(rec)rec.abort();$('heard').textContent='';return}if(Rec)ask();else $('q').focus()};$('vBeach').onclick=function(){hush();show('beach')};$('vFamily').onclick=function(){hush();show('family')};$('vSalaah').onclick=function(){hush();hijOff=0;show('salaah')};$('vCity').onclick=function(){hush();answer();drawCity();show('city')};
+$('ask').onclick=function(){var open=$('askForm').hidden;askBox(open);if(!open){if(rec)rec.abort();$('heard').textContent='';return}if(Rec)ask();else $('q').focus()};$('vBeach').onclick=function(){hush();show('beach')};$('vFamily').onclick=function(){hush();show('family')};$('vSalaah').onclick=function(){hush();hijOff=0;show('salaah')};$('vHalaal').onclick=function(){hush();location.href='/halaal/'};$('vCity').onclick=function(){hush();answer();drawCity();show('city')};
 if(earsOn&&Rec)setEars(true);
 $('setup').onsubmit=function(e){e.preventDefault();var u=$('link').value.replace(/\s/g,'');if(!u)return;fam={url:u};$('link').value='';$('setup').hidden=true;keep();drawFam();loadFam()};
 $('change').onclick=function(){$('setup').hidden=false;drawFam()};
@@ -737,6 +739,9 @@ setInterval(function(){if(openedOn!==dstr(0))home();drawToday()},3e4);
 tick();setInterval(tick,5000);setInterval(loadWeb,18e5);setInterval(function(){if(view==='salaah')drawSal()},30000);setInterval(draw,3e5);setInterval(load,18e5);
 window.addEventListener('resize',draw);
 $('where').value=BE.id;draw();cam();load();loadWeb();
+/* The halaal page is a page of its own; its menu comes back here as /#family, /#salaah or /#city. */
+function fromHash(){var b={family:'vFamily',salaah:'vSalaah',city:'vCity'}[location.hash.slice(1)];if(b){history.replaceState(null,'','/');$(b).click()}}
+window.addEventListener('hashchange',fromHash);fromHash();
 })();
 </script>
 </body>

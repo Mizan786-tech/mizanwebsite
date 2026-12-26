@@ -32,6 +32,10 @@ the calendar needs the function in `netlify/functions`.
 - Hijri months: the same function reads the announced starts from Jamiatul Ulama South Africa's moonsighting
   results. The Hijri date on the MJC page is not used: it followed the Saudi calendar, a day ahead.
   `public/moondata.js` holds expected starts for months not announced yet. Each device can move a month by a day. Moon phases run to 2036.
+- Halaal and masjid nearby: `public/halaal/`, a page of its own. The places are in `data.js`, one per line, and were
+  checked on 27 December 2026. MJC certificates end on 31 December, so check them again in January. "Use my location"
+  works only on https; the position is used in the page and never sent or kept. Keep the OpenStreetMap credit.
+  Ask for "halaal restaurants" or "masjid near me".
 - Installs on phones: Chrome on Android offers Install; on iPhone or iPad use Safari, Share,
   Add to Home Screen. Connect the calendar inside the installed app.
 
