@@ -18,5 +18,7 @@ the calendar needs the function in `netlify/functions`.
 - "Hey Anas" switch: off by default. While on, the page listens all the time (Chrome sends
   that sound to Google) and acts only on what follows the name.
 - City services: poster details and phone numbers are in `public/services.js`.
+- Installs on phones: Chrome on Android offers Install; on iPhone or iPad use Safari, Share,
+  Add to Home Screen. Connect the calendar inside the installed app.
 
 Tests: `npm install && npm test`

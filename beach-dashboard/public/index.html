@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dashboard">
+<meta name="theme-color" content="#cfeaf2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="icon" href="icons/192.png">
 <title>Beach and family dashboard</title>
 <style>
 /* Written for old tablets: no CSS grid, no flex gap, no CSS variables. */
@@ -60,6 +66,10 @@ nav{max-width:1240px;margin:0 auto;padding:10px 16px 0}
 #setup{background:#fff;color:#10303b;padding:14px 16px;margin:12px 0 20px}
 #setup input{display:block;width:100%;font-size:16px;padding:10px;min-height:44px;border:2px solid #10303b;border-radius:6px;margin:6px 0 8px}
 .night #agenda>div,.night #setup{background:#173c49;color:#e6f2f5}
+#askForm{margin:6px 0 0;max-width:640px}#askForm div{display:flex}
+#askForm input{flex:1;font:inherit;font-size:17px;min-height:44px;padding:0 12px;border:2px solid #10303b;border-radius:6px;margin:4px 6px 4px 0;background:#fff;color:#10303b;-webkit-appearance:none}
+#askForm label{font-size:15px}
+#install{background:#fff;color:#10303b;border-radius:6px;padding:8px 12px;margin:8px 0 0}.night #install button{border-color:#10303b}
 #answer{background:#10303b;color:#fff;padding:14px 18px;margin:12px 0 0}
 #answer a{color:#fff}#answer .big{display:block;font-size:36px;font-weight:700;line-height:1.2;margin:4px 0}
 #cards{display:flex;flex-wrap:wrap;margin:12px -8px 0}
@@ -71,10 +81,13 @@ nav{max-width:1240px;margin:0 auto;padding:10px 16px 0}
 .night .card{background:#173c49;color:#e6f2f5}.night .it{border-color:#31596a}
 [hidden]{display:none!important}
 @media(max-width:700px){#agenda{display:block}#cards>div{width:100%}#answer .big{font-size:28px}#heard{display:block;margin:4px 0}}
+@media(max-width:480px){button{padding-left:12px;padding-right:12px;font-size:15px}#askForm input{min-width:0}}
 </style>
 </head>
 <body>
-<nav><button id="vBeach" class="on">Beach</button><button id="vFamily">Family</button><button id="vCity">City services</button><button id="ask">Ask</button><button id="ears" aria-pressed="false">Hey Anas: off</button><span id="heard" role="status"></span></nav>
+<nav><button id="vBeach" class="on">Beach</button><button id="vFamily">Family</button><button id="vCity">City services</button><button id="ask">Ask</button><button id="ears" aria-pressed="false">Hey Anas: off</button><span id="heard" role="status"></span>
+<form id="askForm"><label for="q">Ask a question</label><div><input id="q" type="text" autocomplete="off" enterkeyhint="go" placeholder="Try: water leak"><button type="submit">Go</button></div></form>
+<p id="install" hidden><span id="installText"></span> <button id="installBtn" hidden>Install</button> <button id="installNo">Not now</button></p></nav>
 <header>
   <div><h1 id="head">Muizenberg beach</h1><div id="date"></div></div>
   <div id="beachBtns"><button id="b0" class="on">Today</button><button id="b1">Tomorrow</button><button id="say">Read the report</button></div>
@@ -343,6 +356,22 @@ function command(said){
 var Rec=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null;
 /* "Hey Anas": while switched on, the browser listens all the time and acts only on
    what follows the name. The other spellings are how the browser may hear it. */
+$('askForm').onsubmit=function(e){e.preventDefault();var t=$('q').value.trim();if(!t)return;hush();
+ $('q').blur();$('heard').textContent=command(t)?'':'I do not know that one. Try "beach report", "what\'s on today" or "water leak".';$('q').value=''};
+if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){$('ask').hidden=true;$('ears').hidden=true}
+
+/* Installing: Android offers a button, iPhone and iPad need the Share menu. */
+(function(){
+ var alone=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches),no=null,offer=null;
+ try{no=localStorage.getItem('noinstall')}catch(e){}
+ if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js')['catch'](function(){});
+ if(alone||no)return;
+ if(/iPhone|iPad|iPod/.test(navigator.userAgent)){$('installText').textContent='To install: open this page in Safari, tap Share, then Add to Home Screen.';$('install').hidden=false}
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();offer=e;$('installText').textContent='Put this dashboard on your Home screen.';$('installBtn').hidden=false;$('install').hidden=false});
+ window.addEventListener('appinstalled',function(){$('install').hidden=true});
+ $('installBtn').onclick=function(){if(offer){offer.prompt();offer=null;$('install').hidden=true}};
+ $('installNo').onclick=function(){$('install').hidden=true;try{localStorage.setItem('noinstall','1')}catch(e){}}})();
+
 var WAKE=/\b(?:hey|hi|hay|okay|ok|salaam|salam)[ ,]+(?:an+a+s+|an+us+|an+is+|en+[aeiou]s+|an+a'?s|honou?rs|a nurse|on us)\b[ ,.!?]*/i;
 var earsOn=false,ear=null,earTimer=0,armed=0,lastSaid='',lastAt=0,wait=400;
 try{earsOn=localStorage.getItem('ears1')==='1'}catch(e){}
@@ -355,7 +384,7 @@ function openEar(){
  if(!earsOn||ear||rec||talking||document.hidden)return;
  var e=ear=new Rec();e.lang='en-ZA';e.continuous=true;e.interimResults=false;
  e.onresult=function(r){wait=400;for(var i=r.resultIndex||0;i<r.results.length;i++)if(r.results[i].isFinal!==false&&ear===e)overhear(r.results[i][0].transcript)};
- e.onerror=function(x){if(x.error==='not-allowed'||x.error==='service-not-allowed'||x.error==='audio-capture'){ear=null;setEars(false,'Allow the microphone for this page, then switch Hey Anas on again.')}else if(x.error!=='no-speech')wait=Math.min(wait*2,3e4)};
+ e.onerror=function(x){if(x.error==='not-allowed'||x.error==='service-not-allowed'||x.error==='audio-capture'){ear=null;setEars(false,'The microphone is not available here. Type or dictate in the box instead.')}else if(x.error!=='no-speech')wait=Math.min(wait*2,3e4)};
  e.onend=function(){if(ear===e){ear=null;earsSoon()}};
  try{e.start()}catch(x){ear=null;wait=Math.min(wait*2,3e4);earsSoon()}}
 function overhear(said){
@@ -374,7 +403,7 @@ function ask(){
  hush();rec=new Rec();rec.lang='en-ZA';rec.interimResults=false;rec.maxAlternatives=1;$('ask').textContent='Listening…';$('heard').textContent='Say "beach report" or "what\'s on today"';
  var got=0;
  rec.onresult=function(e){got=1;var s=e.results[0][0].transcript;$('heard').textContent=command(s)?'Heard: '+s:'Heard "'+s+'". Try "beach report", "what\'s on today" or "who do I call about a water leak".'};
- rec.onerror=function(e){got=1;$('heard').textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'Allow the microphone for this page, then try again.':e.error==='aborted'?'':'I did not hear that. Try again.'};
+ rec.onerror=function(e){got=1;$('heard').textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'The microphone is not available here. Type or dictate in the box instead.':e.error==='aborted'?'':'I did not hear that. Try again.'};
  rec.onend=function(){rec=null;$('ask').textContent='Ask';if(!got)$('heard').textContent='I did not hear that. Try again.'};
  try{rec.start()}catch(x){rec=null;$('ask').textContent='Ask'}}
 $('ask').onclick=ask;$('vBeach').onclick=function(){hush();show('beach')};$('vFamily').onclick=function(){hush();show('family')};$('vCity').onclick=function(){hush();answer();drawCity();show('city')};
