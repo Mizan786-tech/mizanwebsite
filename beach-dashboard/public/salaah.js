@@ -22,11 +22,12 @@ window.Salaah=(function(){
   return[{n:'Fajr',t:at(n,fixed(-18),-1,LAT,LON)},{n:'Sunrise',t:s.up,no:1},{n:'Dhuhr',t:at(n,null,0,LAT,LON)},
    {n:'Asr',t:at(n,function(dec){return Math.atan(1/(1+Math.tan(Math.abs(LAT*R-dec))))},1,LAT,LON)},
    {n:'Maghrib',t:s.down},{n:'Isha',t:at(n,fixed(-17),1,LAT,LON)}]}
- /* Months as day numbers, with this device's corrections ("1448-8": -1, 0 or 1) applied. */
- function months(fix){var out=[],T=window.HIJRI;fix=fix||{};
-  for(var i=0;i<T.length;i++){var k=T[i][0]+'-'+T[i][1],s=dayNo(T[i][2]),p=out[i-1],a=fix[k]||0;
-   if(a)s+=a;else if(p&&fix[p.k])s=Math.min(Math.max(s,p.s+29),p.s+30);
-   out.push({k:k,y:T[i][0],m:T[i][1],name:MONTHS[T[i][1]-1],s:s,adj:a,ok:!a&&T[i][2]<=window.HIJRI_OFFICIAL})}
+ /* Months as day numbers. off: announced starts read from the web ({"1448-7":"2026-12-11"}), used only within a
+    day of the expected start. fix: this device's own corrections ("1448-8": -1, 0 or 1), which come on top. */
+ function months(fix,off){var out=[],T=window.HIJRI;fix=fix||{};off=off||{};
+  for(var i=0;i<T.length;i++){var k=T[i][0]+'-'+T[i][1],t=dayNo(T[i][2]),s=t,p=out[i-1],a=fix[k]||0,o=off[k]?dayNo(off[k]):NaN,known=Math.abs(o-t)<=1&&!(p&&p.ok&&(o-p.s<29||o-p.s>30));
+   if(known)s=o;if(a)s+=a;else if(!known&&p&&p.moved)s=Math.min(Math.max(s,p.s+29),p.s+30);
+   out.push({k:k,y:T[i][0],m:T[i][1],name:MONTHS[T[i][1]-1],s:s,adj:a,moved:s!==t,ok:!a&&(known||T[i][2]<=window.HIJRI_OFFICIAL)})}
   return out}
  function hijri(day,M){for(var i=M.length-2;i>=0;i--)if(day>=M[i].s)return day<M[i+1].s?{i:i,d:day-M[i].s+1,m:M[i]}:null;return null}
  var NAMES=['New moon','First quarter','Full moon','Last quarter'],BETWEEN=['Waxing crescent','Waxing gibbous','Waning gibbous','Waning crescent'];

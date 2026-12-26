@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dashboard">
-<meta name="theme-color" content="#cfeaf2">
+<meta name="theme-color" content="#58b9ec">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/180.png">
 <link rel="icon" href="icons/192.png">
@@ -104,28 +104,88 @@ nav{max-width:1240px;margin:0 auto;padding:10px 16px 0}
 .it.hit{background:#ffe08a;color:#10303b;margin:0 -8px;padding:7px 8px}
 .call{margin:10px 0 0}.call a{font-weight:700;font-size:20px;white-space:nowrap}
 .night .card{background:#173c49;color:#e6f2f5}.night .it{border-color:#31596a}
+/* Colour rule: green, amber and red are kept for conditions (and the real shark flags). */
+@font-face{font-family:Fredoka;src:url(fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+h1,h2,h3,#big,#where,.top b,.chip b,.tl b,#nextS,.dr b,.bb b,#clock,#agenda h2{font-family:Fredoka,Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:600}
+body{background:#eef8fb;color:#0b2f45}
+#hero{position:relative;overflow:hidden;background:#4fb3e8;background:linear-gradient(#58b9ec,#c9ecf9);color:#062a3f;padding-top:env(safe-area-inset-top)}
+#hero.dawn{background:linear-gradient(#8ec5e8,#fbd3b0 60%,#fde6cf)}
+#hero.dusk{background:linear-gradient(#f39a86,#f9bf86 55%,#fde0b0)}
+#hero.night{background:linear-gradient(#07162f,#14365c);color:#fff}
+#hero.rain{background:linear-gradient(#8fa9b8,#d3dfe5)}#hero.night.rain{background:linear-gradient(#0d1a2a,#2b4052)}
+#hero nav{position:relative;z-index:3}#hero header{position:relative;z-index:2}
+#hero.plain{overflow:visible}#hero.plain header{padding-bottom:14px}#hero.plain #scene{display:none}
+#hero.plain{background:#d3eef8;color:#0b2f45}.night #hero.plain{background:#12324f;color:#fff}
+#scene{position:relative;z-index:1;display:block;width:100%;height:57.5vw;max-height:400px;margin-top:-26px}
+#top{display:flex;align-items:center}#top #clock{margin-left:auto;font-size:26px}
+button,#where{border-radius:22px;border-color:currentColor}
+button{border-width:2px}button.on,.night button.on{background:#0b2f45;border-color:#0b2f45;color:#fff}.night button.on{background:#fff;border-color:#fff;color:#0b2f45}
+button:focus,a:focus,select:focus{outline-color:#c42d78}
+#hero header{display:block;padding-top:4px}
+#where{font-size:30px;line-height:1.1;border:0;background:transparent;color:inherit;padding:0 34px 0 0;margin:4px 0 0;min-height:44px;-webkit-appearance:none;appearance:none;border-radius:6px}
+#where option,#where optgroup{font-size:17px;color:#0b2f45;background:#fff}
+#pick{position:relative;display:inline-block;max-width:100%}#pick svg{position:absolute;right:4px;top:18px;pointer-events:none}
+#big{font-size:32px;line-height:1.12;margin:10px 0 4px;max-width:15em}
+#sum{font-size:17px;margin:0 0 10px}
+.pill{display:inline-block;color:#fff;font-weight:700;border-radius:14px;padding:3px 14px;font-size:17px}
+.pill.Good{background:#1f7a3d}.pill.Fair{background:#ffc02e;color:#2b1d00}.pill.Rough{background:#c4281d}.pill.No{background:#46606e}
+#part{font-size:15px;font-weight:700;margin:0 0 5px}#instBox{max-width:1240px;margin:0 auto;padding:0 16px}#install{border-radius:16px}.bb em{font-style:normal}.top .pill{border:2px solid #fff}.dr>span:first-child{padding-right:10px}
+#chips{display:flex;margin:0 -4px}
+.chip{flex:1;margin:0 4px;background:rgba(255,255,255,.82);color:#0b2f45;border-radius:14px;padding:9px 10px;font-size:14px;line-height:1.25}
+.night .chip{background:rgba(6,24,44,.72);color:#fff}.chip b{display:block;font-size:20px}.chip svg{display:block;margin-bottom:3px}
+#today{display:flex;flex-wrap:wrap;margin:14px -5px 0}
+.tl{flex:1 1 40%;margin:0 5px 10px;padding:10px 14px;text-align:left;border:0;border-radius:16px;background:#fff;color:#0b2f45;font-weight:400;font-size:15px;line-height:1.3;box-shadow:0 1px 0 #c6dde6}
+.tl.wide{flex-basis:90%}.tl b{display:block;font-size:20px}
+.night .tl,.night .bb{background:#173c5a;color:#fff;box-shadow:none}
+#beachBtns{display:flex;flex-wrap:wrap;margin:6px 0 0}
+.bb{display:flex;align-items:center;width:100%;text-align:left;border:0;border-radius:16px;background:#fff;color:#0b2f45;font-weight:400;padding:10px 14px;margin:0 0 8px;font-size:15px;line-height:1.35;box-shadow:0 1px 0 #c6dde6}
+.bb span{flex:1}.bb b{display:block;font-size:19px}.bb .pill{flex:none;font-size:15px;margin-left:10px}
+.wall,#tide,.pane,.card,#agenda>div,#setup{color:#0b2f45}
+.wall{border-radius:0 0 14px 14px}#tide,.pane,#setup,#answer,.cam{border-radius:14px}.pane{border-radius:22px}.card,#agenda>div{border-radius:14px}
+.top .rate{margin-top:6px}.top .rate+small{display:block;font-size:15px;min-height:1.4em}
+.dr{border-radius:14px;background:#fff;color:#0b2f45;border:0;border-left:12px solid #9db4bf;box-shadow:0 1px 0 #c6dde6}.dr.on{box-shadow:0 0 0 3px #0b2f45}
+.night .dr{background:#173c5a;color:#fff;box-shadow:none}.night .dr.on{background:#173c5a;color:#fff;box-shadow:0 0 0 3px #fff}
+.dr.Good{border-left-color:#1f9a4a}.dr.Fair{border-left-color:#ffc02e}.dr.Rough{border-left-color:#d8342a}
+.cam .play{background:#c42d78;border-color:#c42d78}#status.old{background:#0b2f45}
+#agenda>div{border-color:#0b8a86}#agenda>div+div{border-color:#2f62c9}#agenda>div+div+div{border-color:#8a3fa8}
+body.night{background:#0b2238;color:#e9f4fa}.night .wall,.night #tide,.night .pane,.night .card,.night #agenda>div,.night #setup{color:#e9f4fa;background-color:#173c5a}
+.night #list{background:#173c5a}#list{border-radius:16px;top:52px}#list button{border-radius:12px}
+#askForm{background:rgba(255,255,255,.9);color:#0b2f45;border-radius:16px;padding:10px 12px}#askForm button{border-color:#0b2f45;color:#0b2f45}#heard:empty{display:none}#heard{display:block;margin:4px 0 0;font-weight:700}
+.wv{animation:wv 7s linear infinite}.wv.b{animation-duration:11s;animation-direction:reverse}.wv.c{animation-duration:5s}
+.cl{animation:cl 60s linear infinite alternate}.tw{animation:tw 4s ease-in-out infinite alternate}.tw.b{animation-delay:-2s}
+@keyframes wv{to{transform:translateX(-100px)}}@keyframes cl{to{transform:translateX(70px)}}@keyframes tw{from{opacity:.35}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.wv,.cl,.tw{animation:none}}
+@media(min-width:701px){#big{font-size:40px}#chips{max-width:620px}.tl,.tl.wide{flex:1 1 20%}}
 [hidden]{display:none!important}
 @media(max-width:700px){.pane{width:100%}#nextS{font-size:23px}#agenda{display:block}#cards>div{width:100%}#answer .big{font-size:28px}#heard{display:block;margin:4px 0}}
 @media(max-width:480px){button{padding-left:12px;padding-right:12px;font-size:15px}#askForm input{min-width:0}}
 </style>
 </head>
 <body>
-<nav><div id="bar"><button id="menu" aria-expanded="false" aria-controls="list"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M3 5h18M3 12h18M3 19h18"/></svg><span id="menuT">Menu</span></button><button id="ask">Ask</button>
-<div id="list" hidden><button id="vBeach" class="on">Beach report</button><button id="vFamily">Family calendar</button><button id="vSalaah">Salaah, Hijri and moon</button><button id="vCity">City services</button><button id="ears" aria-pressed="false">Hey Anas: off</button></div></div><span id="heard" role="status"></span>
-<form id="askForm"><label for="q">Ask a question</label><div><input id="q" type="text" autocomplete="off" enterkeyhint="go" placeholder="Try: water leak"><button type="submit">Go</button></div></form>
-<p id="install" hidden><span id="installText"></span> <button id="installBtn" hidden>Install</button> <button id="installNo">Not now</button></p></nav>
+<div id="hero">
+<nav><div id="top"><div id="bar"><button id="menu" aria-expanded="false" aria-controls="list"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M3 5h18M3 12h18M3 19h18"/></svg><span id="menuT">Menu</span></button>
+<div id="list" hidden><button id="vBeach" class="on">Beach report</button><button id="vFamily">Family calendar</button><button id="vSalaah">Salaah, Hijri and moon</button><button id="vCity">City services</button><button id="ears" aria-pressed="false">Hey Anas: off</button></div></div><button id="ask" aria-expanded="false" aria-controls="askForm">Ask</button><div id="clock"></div></div>
+<form id="askForm" hidden><label for="q">Ask a question</label><div><input id="q" type="text" autocomplete="off" enterkeyhint="go" placeholder="Try: water leak"><button type="submit">Go</button></div></form>
+<span id="heard" role="status"></span>
+</nav>
 <header>
-  <div><h1 id="head">Muizenberg beach</h1><div id="date"></div></div>
-  <div id="beachBtns"><label class="hid" for="where">Choose a beach</label><select id="where"></select><br><button id="b0" class="on">Today</button><button id="b1">Tomorrow</button><button id="b10">10 days</button><button id="say">Read the report</button></div>
+  <h1 id="head" class="hid">Muizenberg beach</h1>
+  <div id="pick"><label class="hid" for="where">Choose a beach</label><select id="where"></select><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 8l8 8 8-8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div id="date"></div>
+  <div id="now"><p id="big">Loading the forecast…</p><p id="sum"></p><div id="part"></div><div id="chips"></div></div>
   <div id="salBtns" hidden><button id="saySal">Read the times</button></div>
   <div id="famBtns" hidden><button id="sayFam">Read our day</button></div>
-  <div id="clock"></div>
 </header>
+<svg id="scene" viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+</div>
+<div id="instBox"><p id="install" hidden><span id="installText"></span> <button id="installBtn" hidden>Install</button> <button id="installNo">Not now</button></p></div>
 <main id="beach">
-  <p id="sum">Loading the forecast…</p>
+  <div id="today"></div>
+  <div id="beachBtns"><button id="b0" class="on">Today</button><button id="b1">Tomorrow</button><button id="b10">10 days</button><button id="say">Read the report</button></div>
   <p id="sun"></p>
   <div id="huts"></div>
   <section><h2 id="tideT">Tide</h2><svg id="tide" role="img" aria-label="Tide height through the day"></svg></section>
+  <section id="best"><h2 id="bestT">Best beaches today</h2><div id="bestL"></div><p id="bestN" style="font-size:14px;margin:0"></p></section>
   <section id="ten"><h2>Next 10 days</h2><p id="tenN">Tap a day for its full report.</p><div id="tenL"></div></section>
   <div class="two">
     <section id="camBox"><h2>Webcams</h2><div id="tabs"></div><div class="cam" id="cam"></div></section>
@@ -140,7 +200,7 @@ nav{max-width:1240px;margin:0 auto;padding:10px 16px 0}
     </section>
   </div>
   <p id="status"></p>
-  <footer>Wind and weather: average of the ECMWF, GFS and ICON models. Waves, sea temperature and tide: marine models for open water just off the beach. Waves at the shore are often smaller, above all at sheltered beaches, neighbouring beaches can show the same figures, and tide times are approximate. All via <a href="https://open-meteo.com/">Open-Meteo</a>. A forecast is no substitute for the lifeguards and flags.</footer>
+  <footer>Wind and weather: average of the ECMWF, GFS and ICON models. Waves, sea temperature and tide: marine models for open water just off the beach. Waves at the shore are often smaller, above all at sheltered beaches, neighbouring beaches can show the same figures, and tide times are approximate. All via <a href="https://open-meteo.com/">Open-Meteo</a>. If its weather is not answering, wind, air and rain come from <a href="https://api.met.no/">MET Norway</a> instead. A forecast is no substitute for the lifeguards and flags.</footer>
 </main>
 <main id="family" hidden>
   <div id="agenda"></div>
@@ -161,9 +221,9 @@ nav{max-width:1240px;margin:0 auto;padding:10px 16px 0}
     <div class="pane"><h2>Cape Town</h2><table id="salT"></table></div>
     <div class="pane"><h2 id="hijT"></h2><p id="hijN"></p><div id="hijNav"><button id="hPrev">Earlier</button><button id="hNext">Later</button></div><table id="hijC"></table></div>
     <div class="pane"><h2>Moon</h2><div id="moonNow"></div><div id="moonNext"></div></div>
-    <div class="pane"><h2>Month starts</h2><p>Moon sighting decides each month. If the announcement differs from the date here, move it by a day. The change stays on this device.</p><div id="fixes"></div><h2>Coming up</h2><div id="dates"></div></div>
+    <div class="pane"><h2>Month starts</h2><p>Moon sighting decides each month. Announced dates are picked up from the <a href="https://jamiatsa.org/blog/?category=moonsighting">moonsighting results</a> of Jamiatul Ulama South Africa for the United Ulama Council. If yours differs, move it by a day on this phone.</p><div id="fixes"></div><h2>Coming up</h2><div id="dates"></div></div>
   </div>
-  <footer>Times are calculated for Cape Town: Fajr 18°, Isha 17°, Shafi'i Asr. They were within a minute of the Muslim Judicial Council's December 2026 timetable. Follow your masjid for adhaan and jamaah times, and the official announcement for Ramadaan and both Eids.</footer>
+  <footer><span id="salSrc"></span> Follow your masjid for adhaan and jamaah times, and the official announcement for Ramadaan and both Eids.</footer>
 </main>
 <main id="city" hidden>
   <div id="answer" hidden></div>
@@ -174,16 +234,18 @@ nav{max-width:1240px;margin:0 auto;padding:10px 16px 0}
 <script src="beaches.js"></script>
 <script src="moondata.js"></script>
 <script src="salaah.js"></script>
+<script src="scene.js"></script>
 <script src="services.js"></script>
 <script>
 (function(){
-var BE=window.BEACHES[0],TZ='timezone=Africa%2FJohannesburg&forecast_days=10';
+/* One day more than shown: until 2am the service still counts from yesterday. */
+var BE=window.BEACHES[0],TZ='timezone=Africa%2FJohannesburg&forecast_days=11';
 var MODELS=['ecmwf_ifs025','gfs_seamless','icon_seamless'];
 function urls(b){var q=b.sea||[b.lat,b.lon];return{
  w:'https://api.open-meteo.com/v1/forecast?latitude='+b.lat+'&longitude='+b.lon+'&hourly=temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index&daily=sunrise,sunset&models='+MODELS.join(',')+'&'+TZ,
  m:'https://marine-api.open-meteo.com/v1/marine?latitude='+q[0]+'&longitude='+q[1]+'&hourly=wave_height,swell_wave_height,swell_wave_period,swell_wave_direction,sea_surface_temperature,sea_level_height_msl&'+TZ};}
-var SLOTS=[{n:'Morning',t:'6am to 11am',a:6,b:11,c:'#c9302c'},{n:'Mid-afternoon',t:'12pm to 3pm',a:12,b:15,c:'#a86400'},{n:'Late afternoon',t:'3pm to 6pm',a:15,b:18,c:'#1565a8'}];
-var data={},day=0,picked=0;
+var SLOTS=[{n:'Morning',t:'6am to 11am',a:6,b:11,c:'#0b7f7b'},{n:'Mid-afternoon',t:'12pm to 3pm',a:12,b:15,c:'#2f62c9'},{n:'Late afternoon',t:'3pm to 6pm',a:15,b:18,c:'#8a3fa8'}];
+var data={},day=now().getUTCHours()>=18?1:0,picked=0;
 function $(i){return document.getElementById(i)}
 function p2(n){return (n<10?'0':'')+n}
 /* Cape Town is always UTC+2, so the tablet's own time zone does not matter. */
@@ -213,6 +275,9 @@ function slot(s,date){
  o.wave=avg(pick(m,'wave_height',date,s.a,s.b));o.per=avg(pick(m,'swell_wave_period',date,s.a,s.b));
  o.swell=avg(pick(m,'swell_wave_height',date,s.a,s.b));o.sdir=meanDir(pick(m,'swell_wave_direction',date,s.a,s.b));
  o.sea=avg(pick(m,'sea_surface_temperature',date,s.a,s.b));
+ return rated(o)}
+/* One rule for every beach, used by the report, the 10 days and the comparison. */
+function rated(o){
  var bad=[],mid=[];
  if(o.wind>=35||o.gust>=60)bad.push('strong wind');else if(o.wind>=20)mid.push('breezy');
  if(o.wave>=2)bad.push('big waves');else if(o.wave>=1.3)mid.push('sizeable waves');
@@ -259,28 +324,92 @@ function tenReport(){var out=['Ten day report for '+BE.name+'.'],any=0;
  if(!any)out.push('The forecast has not loaded yet.');return out}
 function sunText(date){var s=sun(date);return'Sunrise '+hm(s.up)+', sunset '+hm(s.down)}
 
+function pill(x){return'<span class="pill '+x.split(' ')[0]+'">'+x+'</span>'}
 function draw(){
  var date=dstr(day),list=tides(date),S=SLOTS.map(function(s){return slot(s,date)}),n=now();
  $('b0').className=day?'':'on';$('b1').className=day===1?'on':'';
- if(view==='beach')$('date').textContent=nice(date);
+ if(view==='beach')$('date').textContent=(day===0?'Today, ':day===1?'Tomorrow, ':'')+nice(date);
  $('huts').innerHTML=S.map(function(o,i){var s=SLOTS[i],t=tideText(s,date,list);
   function row(l,b,x){return'<div class="row"><i>'+l+'</i><div><b>'+b+'</b><small>'+x+'</small></div></div>'}
-  return'<div class="hut"><svg class="roof" viewBox="0 0 100 20" preserveAspectRatio="none"><path fill="'+s.c+'" d="M0 20L50 0l50 20z"/></svg><div class="top" style="background:'+s.c+'"><b>'+s.n+'</b>'+s.t+'<div class="rate">'+o.rate+(o.why?': '+o.why:'')+'</div></div><div class="wall" style="border-color:'+s.c+'">'+
+  return'<div class="hut"><svg class="roof" viewBox="0 0 100 20" preserveAspectRatio="none"><path fill="'+s.c+'" d="M0 20L50 0l50 20z"/></svg><div class="top" style="background:'+s.c+'"><b>'+s.n+'</b>'+s.t+'<div class="rate">'+pill(o.rate)+'</div><small>'+(o.why||'')+'</small></div><div class="wall" style="border-color:'+s.c+'">'+
   row('Waves',r(o.wave,1)+' m','Swell '+r(o.swell,1)+' m, '+r(o.per)+' s, from '+compass(o.sdir))+
-  row('Wind',!ok(o.wind)?'–':r(o.wind)+' km/h '+compass(o.dir)+arrow(o.dir),!ok(o.wind)?'not loaded yet':'Gusts '+r(o.gust)+', '+shore(o.dir)+'<br>'+(o.whi-o.wlo>10?'Models differ: '+r(o.wlo)+' to '+r(o.whi):'Models agree'))+
+  row('Wind',!ok(o.wind)?'–':r(o.wind)+' km/h '+compass(o.dir)+arrow(o.dir),!ok(o.wind)?'not loaded yet':(ok(o.gust)?'Gusts '+r(o.gust)+', ':'')+shore(o.dir)+'<br>'+(data.src?'Backup forecast':o.whi-o.wlo>10?'Models differ: '+r(o.wlo)+' to '+r(o.whi):'Models agree'))+
   row('Tide',t[0],t[1])+
   row('Water',r(o.sea)+'°C',!ok(o.sea)?'':o.sea<15?'cold, full wetsuit':o.sea<19?'cool, wetsuit for longer swims':'comfortable')+
-  row('Air',!ok(o.air)?'–':r(o.air)+'°C',!ok(o.air)?'not loaded yet':'Rain '+(ok(o.rain)?r(o.rain)+'%':r(o.mm,1)+' mm/h')+', UV up to '+r(o.uv))+'</div></div>'}).join('');
- var rank={Good:0,Fair:1,Rough:2,'No rating':9},best=9,names=[];
- S.forEach(function(o){best=Math.min(best,rank[o.rate])});
- S.forEach(function(o,i){if(rank[o.rate]===best)names.push(SLOTS[i].n.toLowerCase())});
- var who=day===0?'Today':day===1?'Tomorrow':WD[new Date(date+'T00:00:00Z').getUTCDay()];
- $('sum').textContent=best===9?'The forecast is incomplete. Trying again shortly.':best===2?who+' looks rough all day.':names.length===3?who+' looks '+(best?'fair':'good')+' all day.':who+' is best in the '+names.join(' and ')+'.';
+  row('Air',!ok(o.air)?'–':r(o.air)+'°C',!ok(o.air)?'not loaded yet':'Rain '+(ok(o.rain)?r(o.rain)+'%':r(o.mm,1)+' mm/h')+(ok(o.uv)?', UV up to '+r(o.uv):''))+'</div></div>'}).join('');
+ headline(S,n.getUTCHours()+n.getUTCMinutes()/60);
  $('sun').textContent=sunText(date);
- drawTide(date,list);drawTen();
+ drawTide(date,list);drawTen();drawBest();drawToday();
  var H=n.getUTCHours()+n.getUTCMinutes()/60,today=sun(dstr(0)),up=today.up,dn=today.down+0.5;
  document.body.className=H<up||H>=dn?'night':'';
+ paint(H,today);
  status()}
+
+/* The one big answer. Today it looks only at the parts of the day still to come. */
+var lead=null;
+function headline(S,H){
+ var left=S.map(function(o,i){return{o:o,s:SLOTS[i]}}).filter(function(x){return day||x.s.b>H}),rank={Good:0,Fair:1,Rough:2,'No rating':9},best=9,who=day===0?'Today':day===1?'Tomorrow':WD[new Date(dstr(day)+'T00:00:00Z').getUTCDay()];
+ left.forEach(function(x){best=Math.min(best,rank[x.o.rate])});
+ var top3=left.filter(function(x){return rank[x.o.rate]===best}),names=top3.map(function(x){return x.s.n.toLowerCase()}),all=names.length===left.length;
+ lead=(top3[0]||{o:S[2]}).o;
+ $('big').textContent=!left.length?'The beach day is over':best===9?(ok(lead.wave)?'Waves are in, wind is still loading':'The forecast is still loading'):
+  best===2?who+(left.length<3&&!day?' stays rough':' looks rough all day'):who+' looks '+(best?'fair':'good')+(all?(left.length<3?' for the rest of the day':' all day'):' in the '+names.join(' and '));
+ $('sum').innerHTML=!left.length?'Tap Tomorrow for the next report.':best===9?'Trying again shortly.':pill(lead.rate)+' '+(lead.why?lead.why.charAt(0).toUpperCase()+lead.why.slice(1):'Light wind and small waves');
+ function chip(svg,b,t){return'<div class="chip"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">'+svg+'</svg><b>'+b+'</b>'+t+'</div>'}
+ $('part').textContent=top3.length?top3[0].s.n+', '+top3[0].s.t:'';
+ $('chips').innerHTML=chip('<path d="M2 9c3-4 6-4 9 0s6 4 11 0M2 17c3-4 6-4 9 0s6 4 11 0"/>',r(lead.wave,1)+' m','Waves')+
+  chip(ok(lead.dir)?'<path transform="rotate('+Math.round(lead.dir+180)+' 12 12)" d="M12 21V3M5 10l7-7 7 7"/>':'<path d="M3 9h12a3 3 0 1 0-3-3M3 14h16a3 3 0 1 1-3 3"/>',ok(lead.wind)?r(lead.wind):'–',ok(lead.wind)?'km/h wind, '+compass(lead.dir):'Wind loading')+
+  chip('<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>',r(lead.sea)+'°C','Water')}
+function paint(H,sn){
+ var h=$('hero'),ph=H<sn.up-0.4||H>=sn.down+0.6?'night':H<sn.up+1?'dawn':H>=sn.down-1.2?'dusk':'day',wet=lead&&(lead.rain>=50||lead.mm>=0.5)&&day===0;
+ h.className=view!=='beach'?'plain':ph+(wet?' rain':'');
+ if(view!=='beach'){document.querySelector('meta[name=theme-color]').content=document.body.className==='night'?'#12324f':'#d3eef8';return}
+ document.querySelector('meta[name=theme-color]').content=wet?(ph==='night'?'#0d1a2a':'#8fa9b8'):{night:'#07162f',dawn:'#8ec5e8',day:'#58b9ec',dusk:'#f39a86'}[ph];
+ document.body.className=ph==='night'?'night':'';
+ var mo=Salaah.moon(Date.now()),key=[ph,wet,Math.round(H*4),lead&&ok(lead.wave)?lead.wave.toFixed(1):'',mo?Math.round(mo.a/3):''].join();
+ if($('scene').getAttribute('data-k')!==key){$('scene').setAttribute('data-k',key);$('scene').innerHTML=Scene({phase:ph,sun:(H-sn.up)/(sn.down-sn.up),wave:lead&&ok(lead.wave)?lead.wave:0.8,wet:wet,moon:mo?mo.a:null})}}
+
+/* The strip under the scene: next salaah, Hijri date and the next family event. */
+function nextEvent(){
+ var t=dstr(0),hhmm=now().toISOString().slice(11,16),a=on(t),b=a.filter(function(e){return!e.allDay&&e.start.slice(0,10)===t&&e.start.slice(11)>=hhmm})[0]||a.filter(function(e){return e.allDay||(e.end>t+'T'+hhmm)})[0];
+ if(b)return[b.title,b.allDay?'Today':b.start.slice(0,10)===t&&b.start.slice(11)>=hhmm?'Today at '+b.start.slice(11):'On now'];
+ b=coming()[0];return b?[b.title,(b.start.slice(0,10)===dstr(1)?'Tomorrow':nice(b.start))+(b.allDay?'':' at '+b.start.slice(11))]:null}
+function drawToday(){
+ var box=$('today'),x=nextSal(),h=hijNow(),e=nextEvent();box.innerHTML='';
+ function tile(small,big,sub,v,wide){var t=el('button','tl'+(wide?' wide':''));t.appendChild(el('span','',small));t.appendChild(el('b','',big));t.appendChild(el('span','',sub));t.onclick=function(){hush();hijOff=0;show(v)};box.appendChild(t)}
+ tile('Next salaah',x.n+' '+x.at,(x.tom?'Tomorrow, in ':'In ')+x.left,'salaah');
+ tile('Hijri date',h?h.d+' '+h.m.name:'Not available',h?h.m.y+' AH':'','salaah');
+ tile('Family',!fam.url?'Connect our calendar':e?e[0]:fam.at?'Nothing planned this week':'Loading',!fam.url?'Show birthdays and plans here':e?e[1]:'','family',1)}
+
+/* All the beaches compared, for today or tomorrow. */
+var BEST={},bestBusy=0;try{BEST=JSON.parse(localStorage.getItem('best1'))||{}}catch(e){}
+function loadBest(){
+ if(bestBusy||(BEST.at&&Date.now()-BEST.at<72e5&&BEST.d===dstr(0)))return;bestBusy=2;
+ var B=window.BEACHES,W=null,M=null;
+ function list(i,sea){return B.map(function(b){return(sea&&b.sea||[b.lat,b.lon])[i]}).join(',')}
+ function ask1(u,f){var x=new XMLHttpRequest();x.open('GET',u);x.timeout=3e4;x.onload=function(){try{var j=JSON.parse(x.responseText);if(x.status===200&&j.length===B.length)f(j)}catch(e){}end()};x.onerror=x.ontimeout=end;x.send()}
+ function end(){if(--bestBusy)return;
+  if(W&&M){var R={};B.forEach(function(b,i){R[b.id]=[0,1].map(function(k){return SLOTS.map(function(s){var d=dstr(k),w=W[i].hourly,m=M[i].hourly;function g(h,n){return pick(h,n,d,s.a,s.b)}
+    return{wind:avg(g(w,'wind_speed_10m')),gust:top(g(w,'wind_gusts_10m')),rain:top(g(w,'precipitation_probability')),wave:avg(g(m,'wave_height')),sea:avg(g(m,'sea_surface_temperature'))}})})});
+   BEST={at:Date.now(),d:dstr(0),R:R};try{localStorage.setItem('best1',JSON.stringify(BEST))}catch(e){}}
+  BEST.tried=1;drawBest()}
+ var z='&timezone=Africa%2FJohannesburg&forecast_days=3';
+ ask1('https://api.open-meteo.com/v1/forecast?latitude='+list(0)+'&longitude='+list(1)+'&hourly=wind_speed_10m,wind_gusts_10m,precipitation_probability'+z,function(j){W=j});
+ ask1('https://marine-api.open-meteo.com/v1/marine?latitude='+list(0,1)+'&longitude='+list(1,1)+'&hourly=wave_height,sea_surface_temperature'+z,function(j){M=j})}
+/* Lower is better: light wind, small waves, warm water, little chance of rain. */
+function bestList(k){
+ var H=hour(),out=[];if(!BEST.R||BEST.d!==dstr(0))return out;
+ window.BEACHES.forEach(function(b){var pickd=null;(BEST.R[b.id]?BEST.R[b.id][k]:[]).forEach(function(o,i){if((!k&&SLOTS[i].b<=H)||!ok(o.wind)||!ok(o.wave))return;
+   o=rated({wind:o.wind,gust:o.gust,rain:o.rain,wave:o.wave,sea:o.sea});o.score=o.wind/20+(o.gust||0)/60+o.wave/1.3+Math.max(0,20-(ok(o.sea)?o.sea:16))/5+(o.rain||0)/100+(o.rate==='Rough'?5:0);
+   if(!pickd||o.score<pickd.score){pickd=o;o.b=b;o.s=SLOTS[i]}});if(pickd)out.push(pickd)});
+ return out.sort(function(a,b){return a.score-b.score}).slice(0,3)}
+function drawBest(){
+ $('best').hidden=day>1;if(day>1)return;var L=bestList(day),box=$('bestL');box.innerHTML='';$('bestT').textContent='Best beaches '+(day?'tomorrow':'today');
+ L.forEach(function(o){var t=el('button','bb'),a=el('span');a.appendChild(el('b','',o.b.name));a.appendChild(document.createTextNode(o.s.n+': waves '+r(o.wave,1)+' m, wind '+r(o.wind)+' km/h, water '+r(o.sea)+'°C'));t.appendChild(a);t.appendChild(el('em','pill '+o.rate,o.rate));
+  t.onclick=function(){hush();toBeach(o.b);window.scrollTo(0,0)};box.appendChild(t)});
+ $('bestN').textContent=L.length?'Lightest wind, smallest waves and warmest water of our 17 beaches. The forecast cannot see every sheltered corner.':!day&&hour()>=18?'The beach day is over. Tap Tomorrow.':BEST.tried?'The beaches cannot be compared right now. Trying again later.':'Comparing 17 beaches…'}
+function bestReport(){var L=bestList(day);if(!L.length)return['I cannot compare the beaches right now.'];
+ return['The best beaches '+(day?'tomorrow':'today')+'.'].concat(L.map(function(o,i){return(i+1)+'. '+o.b.name+', in the '+o.s.n.toLowerCase()+'. '+o.rate+'. Waves '+num(o.wave,1)+' metres, wind '+num(o.wind)+', water '+num(o.sea)+' degrees.'}))}
 
 function drawTide(date,list){
  var el=$('tide'),W=el.clientWidth||el.parentNode.clientWidth,H=190,v=pick(data.m&&data.m.hourly,'sea_level_height_msl',date,0,23);
@@ -291,18 +420,18 @@ function drawTide(date,list){
  g+='<path fill="#1b8a9c" d="M0 '+H+'L'+v.map(function(z,i){return X(i).toFixed(1)+' '+Y(z).toFixed(1)}).join('L')+'L'+W+' '+H+'z"/>';
  for(var h=3;h<23;h+=3)g+='<text x="'+X(h)+'" y="182" fill="#fff" font-size="14" text-anchor="middle">'+p2(h)+':00</text>';
  list.forEach(function(t){var x=Math.max(44,Math.min(W-44,X(t.t)));g+='<text x="'+x+'" y="'+(Y(t.v)-9)+'" fill="currentColor" font-size="15" font-weight="700" text-anchor="middle">'+(t.hi?'High ':'Low ')+hm(t.t)+'</text>'});
- if(!day){var n=now(),x=X(Math.min(23,n.getUTCHours()+n.getUTCMinutes()/60));g+='<path stroke="#d8342a" stroke-width="3" d="M'+x+' 6V'+H+'"/><text x="'+(x>W-50?x-6:x+6)+'" y="22" text-anchor="'+(x>W-50?'end':'start')+'" fill="currentColor" font-size="14" font-weight="700">Now</text>'}
+ if(!day){var n=now(),x=X(Math.min(23,n.getUTCHours()+n.getUTCMinutes()/60));g+='<path stroke="#c42d78" stroke-width="4" d="M'+x+' 6V'+H+'"/><text x="'+(x>W-50?x-6:x+6)+'" y="22" text-anchor="'+(x>W-50?'end':'start')+'" fill="currentColor" font-size="14" font-weight="700">Now</text>'}
  el.innerHTML=g}
 
 /* Spoken report, in whatever voice the tablet has installed. */
 var FULL={N:'north',NE:'north east',E:'east',SE:'south east',S:'south',SW:'south west',W:'west',NW:'north west'};
 function num(v,d){return ok(v)?String(+v.toFixed(d||0)):'unknown'}
 function report(){
- var date=dstr(day),list=tides(date),out=[VIEWS.beach[1]+' report for '+nice(date)+'.',$('sum').textContent,sunText(date)+'.'];
+ var date=dstr(day),list=tides(date),out=[VIEWS.beach[1]+' report for '+nice(date)+'.',$('big').textContent+'.',sunText(date)+'.'];
  SLOTS.forEach(function(s){var o=slot(s,date),t=tideText(s,date,list);
   out.push(s.n+'. '+(o.rate==='No rating'?'No rating yet':o.rate+(o.why?', '+o.why:''))+'.');
   if(ok(o.wave))out.push('Waves about '+num(o.wave,1)+' metres.');
-  if(ok(o.wind))out.push('Wind '+num(o.wind)+' kilometres an hour from the '+FULL[compass(o.dir)]+', gusting to '+num(o.gust)+'.');
+  if(ok(o.wind))out.push('Wind '+num(o.wind)+' kilometres an hour from the '+FULL[compass(o.dir)]+(ok(o.gust)?', gusting to '+num(o.gust):'')+'.');
   if(t[0]!=='–')out.push('Tide: '+t[0]+(t[1]?', '+t[1]:'')+'.');
   if(ok(o.sea))out.push('Water '+num(o.sea)+' degrees'+(ok(o.air)?', air '+num(o.air)+' degrees':'')+'.')});
  out.push(BE.flags?'Check the shark flag at the beach before you swim.':'Check with the lifeguards before you swim.');
@@ -323,21 +452,38 @@ function status(){
  var t=Math.min(data.wt||0,data.mt||0),e=$('status'),age=(Date.now()-t)/36e5;
  e.className=!t||age>3?'old':'';
  if(!t){e.textContent=data.tried?'Could not load all of the forecast. The Wi-Fi may be down or the weather service busy. Retrying every few minutes.':'Loading…';return}
- var d=new Date(t+7200000);e.textContent=(age>3?'Old forecast, check the Wi-Fi. ':'')+'Forecast updated '+d.getUTCDate()+'/'+(d.getUTCMonth()+1)+' at '+p2(d.getUTCHours())+':'+p2(d.getUTCMinutes())+'. Refreshes every 30 minutes.'}
+ var d=new Date(t+7200000);e.textContent=(age>3?'Old forecast, check the Wi-Fi. ':'')+'Forecast updated '+d.getUTCDate()+'/'+(d.getUTCMonth()+1)+' at '+p2(d.getUTCHours())+':'+p2(d.getUTCMinutes())+'. '+(data.src?'Wind and air are from the backup, '+data.src+'. ':'')+'Refreshes every 30 minutes.'}
 /* One forecast per beach, kept on this device. Muizenberg is the home page and always opens first. */
 var STORE={},waiting=null;
 function boxOf(b){return b.id==='muizenberg'?'beach1':'beach1-'+b.id}
 function stored(b){if(!STORE[b.id]){try{STORE[b.id]=JSON.parse(localStorage.getItem(boxOf(b)))||{}}catch(e){STORE[b.id]={}}}return STORE[b.id]}
-function fresh(D,k){return D[k+'t']&&D[k].hourly.time.length>=240&&Date.now()-D[k+'t']<15e5}
+function fresh(D,k){return D[k+'t']&&!(k==='w'&&D.src)&&D[k].hourly.time.length>=240&&Date.now()-D[k+'t']<15e5}
+function save(b,D){try{localStorage.setItem(boxOf(b),JSON.stringify({w:D.w,wt:D.wt,m:D.m,mt:D.mt,src:D.src}))}catch(e){}}
+/* Second weather source, asked only when the first fails and what we have is over 25 minutes old. It gives
+   hourly values for about two days, then every six hours: the hours between are filled in evenly. */
+function backup(b,D,done){
+ if(D.wt&&Date.now()-D.wt<(D.src?15e5:108e5)&&D.w.hourly.time[0].slice(0,10)<=dstr(0)){done();return}
+ var x=new XMLHttpRequest();x.open('GET','https://api.met.no/weatherapi/locationforecast/2.0/complete?lat='+b.lat+'&lon='+b.lon);x.timeout=2e4;
+ x.onload=function(){try{if(x.status===200||x.status===203){var w=fromMet(JSON.parse(x.responseText));if(w){D.w=w;D.wt=Date.now();D.src='MET Norway';save(b,D)}}}catch(e){}done()};
+ x.onerror=x.ontimeout=done;x.send()}
+function fromMet(j){
+ var T=j.properties.timeseries,h={time:[]},K={wind_speed_10m:['wind_speed',3.6],wind_direction_10m:['wind_from_direction',1],temperature_2m:['air_temperature',1],uv_index:['ultraviolet_index_clear_sky',1]},m='_'+MODELS[0],t0=Date.parse(dstr(0)+'T00:00:00Z')-72e5,i=0,n,k;
+ T=T.map(function(p){var a=p.data.next_1_hours,c=p.data.next_6_hours;return{t:Date.parse(p.time),d:p.data.instant.details,mm:a?a.details.precipitation_amount:c?c.details.precipitation_amount/6:null}});if(T.length<24)return null;
+ for(k in K)h[k+m]=[];h['precipitation'+m]=[];
+ for(n=0;n<240;n++){var t=t0+n*36e5;h.time.push(new Date(t+72e5).toISOString().slice(0,16));while(i<T.length-2&&T[i+1].t<=t)i++;
+  var a=T[i],c=T[i+1],f=(t-a.t)/(c.t-a.t),inside=f>=0&&f<=1;
+  for(k in K){var p=a.d[K[k][0]],q=c.d[K[k][0]],v=null;if(inside&&ok(p)){if(!ok(q))v=f===0?p:null;else if(k==='wind_direction_10m')v=(p+(((q-p)%360+540)%360-180)*f+360)%360;else v=p+(q-p)*f}h[k+m].push(ok(v)?v*K[k][1]:null)}
+  h['precipitation'+m].push(inside&&ok(a.mm)?a.mm:null)}
+ return{hourly:h}}
 function get(k){
- var b=BE,D=stored(b),x;if(D[k+'busy'])return;D[k+'busy']=1;
+ var b=BE,D=stored(b),x,good=0;if(D[k+'busy'])return;D[k+'busy']=1;
  x=new XMLHttpRequest();x.open('GET',urls(b)[k]);x.timeout=30000;
- x.onload=function(){try{var j=JSON.parse(x.responseText);if(x.status===200&&j.hourly){D[k]=j;D[k+'t']=Date.now();try{localStorage.setItem(boxOf(b),JSON.stringify({w:D.w,wt:D.wt,m:D.m,mt:D.mt}))}catch(e){}}}catch(e){}done()};
- x.onerror=x.ontimeout=done;x.send();
+ x.onload=function(){try{var j=JSON.parse(x.responseText);if(x.status===200&&j.hourly){D[k]=j;D[k+'t']=Date.now();if(k==='w')D.src='';save(b,D);good=1}}catch(e){}if(good||k!=='w')done();else backup(b,D,done)};
+ x.onerror=x.ontimeout=function(){if(k==='w')backup(b,D,done);else done()};x.send();
  function done(){D[k+'busy']=0;D.tried=1;if(b!==BE)return;draw();
   if(waiting&&!D.wbusy&&!D.mbusy){var f=waiting;waiting=null;f()}
   if(!fresh(D,k))setTimeout(function(){if(b===BE&&!fresh(D,k))get(k)},18e4)}}
-function load(){var D=stored(BE);if(!fresh(D,'w'))get('w');if(!fresh(D,'m'))get('m')}
+function load(){var D=stored(BE);if(!fresh(D,'w'))get('w');if(!fresh(D,'m'))get('m');loadBest()}
 function toBeach(b){waiting=null;if(b!==BE){BE=b;data=stored(b);load()}
  $('where').value=b.id;$('camBox').hidden=b.id!=='muizenberg';$('flags').hidden=!b.flags;$('noFlags').hidden=!!b.flags;$('summer').hidden=b.flags!=='summer';
  VIEWS.beach[1]=b.name+(/beach/i.test(b.name)?'':' beach');if(view==='beach')$('head').textContent=VIEWS.beach[1];if(b.id!=='muizenberg')cam();draw()}
@@ -396,24 +542,41 @@ function famReport(k){
  return o.concat(a.map(function(e){return line(e,d)}))}
 var VIEWS={beach:['vBeach','Muizenberg beach'],family:['vFamily','Family calendar'],salaah:['vSalaah','Salaah times'],city:['vCity','City services, Ward 60']};
 function show(v){view=v;for(var k in VIEWS){$(k).hidden=k!==v;$(VIEWS[k][0]).className=k===v?'on':''}
- $('famBtns').hidden=v!=='family';$('salBtns').hidden=v!=='salaah';if(v==='salaah')drawSal();$('beachBtns').hidden=v!=='beach';$('head').textContent=VIEWS[v][1];
+ $('famBtns').hidden=v!=='family';$('salBtns').hidden=v!=='salaah';if(v==='salaah')drawSal();$('pick').hidden=$('now').hidden=v!=='beach';$('head').className=v==='beach'?'hid':'';$('head').textContent=VIEWS[v][1];
  if(v!=='beach')$('date').textContent=nice(dstr(0));draw();window.scrollTo(0,0)}
 
 /* Salaah times, Hijri calendar and moon. The sums live in salaah.js. */
 var hijFix={},hijOff=0;try{hijFix=JSON.parse(localStorage.getItem('hijri1'))||{}}catch(e){}
+/* From the MJC and the moonsighting results, through /api/salaah. Kept on the phone; without it the page works the times out. */
+var WEB={T:{},S:{}};try{WEB=JSON.parse(localStorage.getItem('mjc1'))||WEB}catch(e){}
+function monthsNow(){return Salaah.months(hijFix,WEB.S)}
+function timesOf(date){var t=Salaah.times(date),w=(WEB.T[date.slice(0,7)]||[])[+date.slice(8)-1];
+ if(w&&w.length===6&&w.every(function(x,i){return Math.abs(x-t[i].t*60)<=6}))t.forEach(function(x,i){x.t=w[i]/60;x.mjc=1});return t}
+function loadWeb(){
+ if(WEB.at&&Date.now()-WEB.at<36e5)return;
+ var x=new XMLHttpRequest();x.open('GET','/api/salaah');x.timeout=25e3;
+ x.onload=function(){try{var j=JSON.parse(x.responseText),k;if(x.status!==200)return;
+   if(j.times){WEB.T={};WEB.T[j.times.month]=j.times.days;WEB.tAt=Date.now()}
+   if(j.months)for(k in j.months){if(WEB.S[k]!==j.months[k])delete hijFix[k];WEB.S[k]=j.months[k];WEB.sAt=Date.now()}
+   if(j.times&&j.months)WEB.at=Date.now();
+   localStorage.setItem('mjc1',JSON.stringify(WEB));localStorage.setItem('hijri1',JSON.stringify(hijFix))}catch(e){}
+  if(view==='salaah')drawSal();else drawToday()};
+ try{x.send()}catch(e){}}
 function hour(){var n=now();return n.getUTCHours()+n.getUTCMinutes()/60+n.getUTCSeconds()/3600}
 /* The Islamic day starts at Maghrib, so after sunset it is already the next Hijri date. */
-function hijDay(){return Salaah.dayNo(dstr(0))+(hour()>=Salaah.times(dstr(0))[4].t?1:0)}
-function hijNow(){return Salaah.hijri(hijDay(),Salaah.months(hijFix))}
+function hijDay(){return Salaah.dayNo(dstr(0))+(hour()>=timesOf(dstr(0))[4].t?1:0)}
+function hijNow(){return Salaah.hijri(hijDay(),monthsNow())}
 function hijText(h){return h?h.d+' '+h.m.name+' '+h.m.y:'Hijri date not available'}
-function nextSal(){var h=hour(),t=Salaah.times(dstr(0)).filter(function(x){return!x.no&&Math.round(x.t*60)>Math.floor(h*60)})[0];
- if(!t){t=Salaah.times(dstr(1))[0];t.t+=24;t.tom=1}
+function nextSal(){var h=hour(),t=timesOf(dstr(0)).filter(function(x){return!x.no&&Math.round(x.t*60)>Math.floor(h*60)})[0];
+ if(!t){t=timesOf(dstr(1))[0];t.t+=24;t.tom=1}
  var m=Math.round(t.t*60)-Math.floor(h*60);t.left=(m>=60?Math.floor(m/60)+' h ':'')+(m%60)+' min';t.at=hm(t.t%24);t.said=(m>=60?Math.floor(m/60)+(m<120?' hour ':' hours '):'')+(m%60?(m%60)+' minutes':'');return t}
 function row2(a,b){return'<div class="it"><b>'+b+'</b><span>'+a+'</span></div>'}
 function drawSal(){
- var nx=nextSal(),a=Salaah.times(dstr(0)),b=Salaah.times(dstr(1)),M=Salaah.months(hijFix),H=Salaah.hijri(hijDay(),M);
+ var nx=nextSal(),a=timesOf(dstr(0)),b=timesOf(dstr(1)),M=monthsNow(),H=Salaah.hijri(hijDay(),M);
  $('nextS').textContent=nx.n+(nx.tom?' tomorrow':'')+' at '+nx.at+', in '+nx.left;
  $('salT').innerHTML='<tr><th></th><th>Today</th><th>Tomorrow</th></tr>'+a.map(function(x,i){return'<tr class="'+(x.no?'no':x.n===nx.n&&!nx.tom?'nx':'')+'"><td>'+x.n+'</td><td>'+hm(x.t)+'</td><td>'+hm(b[i].t)+'</td></tr>'}).join('');
+ var src=a[0].mjc,wd8=new Date((WEB.tAt||0)+72e5);
+ $('salSrc').textContent=src?'Times are from the Muslim Judicial Council\'s timetable, checked '+wd8.getUTCDate()+' '+MO[wd8.getUTCMonth()]+'.'+(b[0].mjc?'':' Tomorrow is worked out on this phone until the new month is published.'):'The MJC timetable is not available right now, so the times are worked out on this phone (Fajr 18°, Isha 17°, Shafi\'i Asr). These were within a minute of the MJC\'s December 2026 times.';
  var mo=Salaah.moon(Date.now());
  $('moonNow').innerHTML=mo?Salaah.disc(mo.a,96)+'<div><b>'+mo.name+'</b><br>'+Math.round(mo.lit*100)+'% lit</div>':'Moon table needs updating.';
  $('moonNext').innerHTML=mo?mo.next.map(function(p){var d=new Date(p.ms+72e5).toISOString();return row2(p.n,nice(d)+', '+d.slice(11,16))}).join(''):'';
@@ -434,18 +597,18 @@ function drawSal(){
  var ev=[];M.forEach(function(z){[[9,1,'1 Ramadaan'],[10,1,'Eid al-Fitr'],[12,9,'Day of Arafah'],[12,10,'Eid al-Adha'],[1,1,'Islamic new year'],[1,10,'Ashura']].forEach(function(e){if(z.m===e[0]&&z.s+e[1]-1>=hijDay())ev.push([e[2],z.s+e[1]-1])})});
  $('dates').innerHTML=ev.slice(0,6).map(function(e){return row2(e[0],nice(Salaah.iso(e[1]))+' '+Salaah.iso(e[1]).slice(0,4))}).join('')+'<p>Expected dates, a day either way.</p>'}
 function salReport(tom){var d=dstr(tom?1:0),x=nextSal(),out=['Salaah times for Cape Town, '+nice(d)+'.'];
- Salaah.times(d).forEach(function(t){out.push(t.n+' '+hm(t.t)+'.')});
+ timesOf(d).forEach(function(t){out.push(t.n+' '+hm(t.t)+'.')});
  if(!tom)out.push('Next is '+x.n+(x.tom?' tomorrow':'')+' at '+x.at+', in '+x.said+'.','The Islamic date is '+hijText(hijNow())+'.');return out}
 var ASK={Fajr:/faj[ae]?r|fudge|subuh|sobat/,Dhuhr:/dh?uhr|z[ou]h[ou]?r|thu+h?r|\bdur\b/,Asr:/\basa?r\b|\bassar\b/,Maghrib:/ma?gh?a?rib|maghreb|iftaa?r/,Isha:/\bish?a+h?\b|\bisha'?a\b|\besha\b/};
 function salCommand(t,tom){
  var m=/\bmoon/.test(t),h=/hijri|islamic (date|month|calendar)|ramad[ah]+n|\beid\b/.test(t),k,out;
- for(k in ASK)if(ASK[k].test(t)){Salaah.times(dstr(tom?1:0)).forEach(function(x){if(x.n===k)out=x.n+(tom?' tomorrow':' today')+' is at '+hm(x.t)+'.'});break}
+ for(k in ASK)if(ASK[k].test(t)){timesOf(dstr(tom?1:0)).forEach(function(x){if(x.n===k)out=x.n+(tom?' tomorrow':' today')+' is at '+hm(x.t)+'.'});break}
  if(!out&&!m&&!h&&!/sala+h?\b|salat|prayer|namaa?z/.test(t))return false;
  hijOff=0;show('salaah');
  if(out)speak([out]);
  else if(m){var o=Salaah.moon(Date.now());speak(o?['The moon is a '+o.name.toLowerCase()+', '+Math.round(o.lit*100)+' percent lit.','Next: '+o.next[0].n.toLowerCase()+' on '+nice(new Date(o.next[0].ms+72e5).toISOString())+'.']:['The moon table needs updating.'])}
  else if(h){out=['The Islamic date is '+hijText(hijNow())+'.'];var w=/eid/.test(t)?10:/ramad/.test(t)?9:0;
-  if(w)Salaah.months(hijFix).some(function(z){if(z.m===w&&z.s>=hijDay()){out.push((w===9?'Ramadaan':'Eid al-Fitr')+' is expected on '+nice(Salaah.iso(z.s))+', depending on the moon.');return true}});speak(out)}
+  if(w)monthsNow().some(function(z){if(z.m===w&&z.s>=hijDay()){out.push((w===9?'Ramadaan':'Eid al-Fitr')+' is expected on '+nice(Salaah.iso(z.s))+', depending on the moon.');return true}});speak(out)}
  else if(/next/.test(t)){var x=nextSal();speak([x.n+(x.tom?' tomorrow':'')+' is next, at '+x.at+', in '+x.said+'.'])}
  else speak(salReport(tom));
  return true}
@@ -489,9 +652,10 @@ function command(said){
  if(/birthday/.test(t)){show('family');speak(famReport('birthdays'));return true}
  var bm=window.BEACHES.filter(function(b){return b.ask.test(t)})[0];
  if(/webcam|camera|\bcam\b/.test(t)){toBeach(window.BEACHES[0]);show('beach');$('cam').scrollIntoView();return true}
- if(/sun ?(rise|set|up|down)/.test(t)){if(bm)toBeach(bm);day=tom?1:0;show('beach');speak([(tom?'Tomorrow. ':'Today. ')+sunText(dstr(day))+'.']);return true}
+ if(/best beach|which beach|what beach|where (should|can|must) we (swim|go)/.test(t)){day=tom||(hour()>=18&&!/today|now/.test(t))?1:0;show('beach');$('best').scrollIntoView();speak(bestReport());return true}
+ if(/sun ?(rise|set|up|down)/.test(t)){if(bm)toBeach(bm);day=tom?1:0;show('beach');draw();speak([(tom?'Tomorrow. ':'Today. ')+sunText(dstr(day))+'.']);return true}
  if(/\b(10|ten)[ -]?days?\b|beach|surf|swell|wave|wind|tide|water|weather/.test(t)||(bm&&!/calendar|family|event|plan|what'?s on/.test(t))){
-  var ten=/\b(10|ten)[ -]?days?\b|week/.test(t),wd=0;day=tom?1:0;
+  var ten=/\b(10|ten)[ -]?days?\b|week/.test(t),wd=0;day=tom||(!ten&&hour()>=18&&!/today|tonight|now/.test(t))?1:0;
   if(!ten&&!tom)for(var k=1;k<8;k++)if(!wd&&t.indexOf(WD[new Date(dstr(k)+'T00:00:00Z').getUTCDay()].toLowerCase())>=0&&/day\b/.test(t))day=wd=k;
   if(bm)toBeach(bm);show('beach');if(ten)$('ten').scrollIntoView();sayBeach(ten);return true}
  if(/calendar|family|event|plan|what'?s on|what is on|happening|today|tomorrow|week/.test(t)){show('family');speak(famReport(tom?'tomorrow':/week/.test(t)?'week':'today'));return true}
@@ -500,8 +664,9 @@ var Rec=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null;
 /* "Hey Anas": while switched on, the browser listens all the time and acts only on
    what follows the name. The other spellings are how the browser may hear it. */
 $('askForm').onsubmit=function(e){e.preventDefault();var t=$('q').value.trim();if(!t)return;hush();
- $('q').blur();$('heard').textContent=command(t)?'':'I do not know that one. Try "beach report", "ten day report", "next salaah" or "water leak".';$('q').value=''};
-if(!(window.SpeechRecognition||window.webkitSpeechRecognition)){$('ask').hidden=true;$('ears').hidden=true}
+ $('q').blur();var did=command(t);if(did)askBox(false);$('heard').textContent=did?'':'I do not know that one. Try "beach report", "ten day report", "next salaah" or "water leak".';$('q').value=''};
+if(!(window.SpeechRecognition||window.webkitSpeechRecognition))$('ears').hidden=true;
+function askBox(v){$('askForm').hidden=!v;$('ask').setAttribute('aria-expanded',!!v)}
 
 /* Installing: Android offers a button, iPhone and iPad need the Share menu. */
 (function(){
@@ -545,7 +710,7 @@ function ask(){
  if(!Rec){$('heard').textContent='This browser cannot listen. Use the buttons.';return}
  hush();rec=new Rec();rec.lang='en-ZA';rec.interimResults=false;rec.maxAlternatives=1;$('ask').textContent='Listening…';$('heard').textContent='Say "beach report" or "what\'s on today"';
  var got=0;
- rec.onresult=function(e){got=1;var s=e.results[0][0].transcript;$('heard').textContent=command(s)?'Heard: '+s:'Heard "'+s+'". Try "beach report", "what\'s on today" or "who do I call about a water leak".'};
+ rec.onresult=function(e){got=1;var s=e.results[0][0].transcript;var did=command(s);if(did)askBox(false);$('heard').textContent=did?'Heard: '+s:'Heard "'+s+'". Try "beach report", "what\'s on today" or "who do I call about a water leak".'};
  rec.onerror=function(e){got=1;$('heard').textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'The microphone is not available here. Type or dictate in the box instead.':e.error==='aborted'?'':'I did not hear that. Try again.'};
  rec.onend=function(){rec=null;$('ask').textContent='Ask';if(!got)$('heard').textContent='I did not hear that. Try again.'};
  try{rec.start()}catch(x){rec=null;$('ask').textContent='Ask'}}
@@ -553,7 +718,7 @@ function menu(open){$('list').hidden=!open;$('menu').setAttribute('aria-expanded
 $('menu').onclick=function(e){e.stopPropagation();menu($('list').hidden)};
 document.addEventListener('click',function(e){if(e.target!==$('ears'))menu(false)});
 document.addEventListener('keydown',function(e){if((e.key==='Escape'||e.key==='Esc')&&!$('list').hidden){menu(false);$('menu').focus()}});
-$('ask').onclick=ask;$('vBeach').onclick=function(){hush();show('beach')};$('vFamily').onclick=function(){hush();show('family')};$('vSalaah').onclick=function(){hush();hijOff=0;show('salaah')};$('vCity').onclick=function(){hush();answer();drawCity();show('city')};
+$('ask').onclick=function(){var open=$('askForm').hidden;askBox(open);if(!open){if(rec)rec.abort();$('heard').textContent='';return}if(Rec)ask();else $('q').focus()};$('vBeach').onclick=function(){hush();show('beach')};$('vFamily').onclick=function(){hush();show('family')};$('vSalaah').onclick=function(){hush();hijOff=0;show('salaah')};$('vCity').onclick=function(){hush();answer();drawCity();show('city')};
 if(earsOn&&Rec)setEars(true);
 $('setup').onsubmit=function(e){e.preventDefault();var u=$('link').value.replace(/\s/g,'');if(!u)return;fam={url:u};$('link').value='';$('setup').hidden=true;keep();drawFam();loadFam()};
 $('change').onclick=function(){$('setup').hidden=false;drawFam()};
@@ -565,9 +730,14 @@ function tick(){var n=now();$('clock').textContent=p2(n.getUTCHours())+':'+p2(n.
 data=stored(BE);
 function awake(){if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen')['catch'](function(){})}
 document.addEventListener('visibilitychange',awake);awake();
-tick();setInterval(tick,5000);setInterval(function(){if(view==='salaah')drawSal()},30000);setInterval(draw,3e5);setInterval(load,18e5);
+var openedOn=dstr(0),leftAt=0;
+/* After six the beach day is over, so the page opens on tomorrow. */
+function home(){openedOn=dstr(0);if(day<2)day=hour()>=18?1:0;if(!talking)draw()}
+document.addEventListener('visibilitychange',function(){if(document.hidden){leftAt=Date.now();return}if(Date.now()-leftAt>18e5){day=0;home()}load();loadWeb();loadFam()});
+setInterval(function(){if(openedOn!==dstr(0))home();drawToday()},3e4);
+tick();setInterval(tick,5000);setInterval(loadWeb,18e5);setInterval(function(){if(view==='salaah')drawSal()},30000);setInterval(draw,3e5);setInterval(load,18e5);
 window.addEventListener('resize',draw);
-if(data.w||data.m)draw();cam();load();
+$('where').value=BE.id;draw();cam();load();loadWeb();
 })();
 </script>
 </body>

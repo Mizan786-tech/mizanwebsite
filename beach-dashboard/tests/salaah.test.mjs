@@ -71,3 +71,11 @@ test('moon phases', () => {
   assert.equal(m.name, 'Full moon'); assert.ok(m.lit > 0.99);
   assert.equal(S.moon(Date.parse('2026-12-27T10:00:00Z')).name, 'Waning gibbous');
 });
+test('announced month starts are used, a wild one is ignored, and the next month keeps 29 or 30 days', () => {
+  const at = (off, k) => { const m = S.months({}, off).find(x => x.k === k); return [S.iso(m.s), m.ok]; };
+  assert.deepEqual(at({ '1448-8': '2027-01-09' }, '1448-8'), ['2027-01-09', true]);
+  assert.deepEqual(at({ '1448-8': '2027-01-20' }, '1448-8'), ['2027-01-10', false]);
+  assert.deepEqual(at({ '1448-8': '2027-01-11' }, '1448-8'), ['2027-01-10', false]); // would make Rajab 31 days
+  const M = S.months({}, { '1448-8': '2027-01-09' });
+  for (let i = 1; i < 12; i++) assert.ok([29, 30].includes(M[i].s - M[i - 1].s), M[i].k);
+});
