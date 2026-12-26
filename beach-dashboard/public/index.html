@@ -66,6 +66,7 @@ nav{max-width:1240px;margin:0 auto;padding:10px 16px 0}
 #setup{background:#fff;color:#10303b;padding:14px 16px;margin:12px 0 20px}
 #setup input{display:block;width:100%;font-size:16px;padding:10px;min-height:44px;border:2px solid #10303b;border-radius:6px;margin:6px 0 8px}
 .night #agenda>div,.night #setup{background:#173c49;color:#e6f2f5}
+#sun{margin:0 0 14px;font-size:19px;font-weight:700}
 #askForm{margin:6px 0 0;max-width:640px}#askForm div{display:flex}
 #askForm input{flex:1;font:inherit;font-size:17px;min-height:44px;padding:0 12px;border:2px solid #10303b;border-radius:6px;margin:4px 6px 4px 0;background:#fff;color:#10303b;-webkit-appearance:none}
 #askForm label{font-size:15px}
@@ -96,6 +97,7 @@ nav{max-width:1240px;margin:0 auto;padding:10px 16px 0}
 </header>
 <main id="beach">
   <p id="sum">Loading the forecast…</p>
+  <p id="sun"></p>
   <div id="huts"></div>
   <section><h2 id="tideT">Tide</h2><svg id="tide" role="img" aria-label="Tide height through the day"></svg></section>
   <div class="two">
@@ -191,6 +193,16 @@ function tideText(s,date,list){
  var up=v[v.length-1]>v[0],next=list.filter(function(x){return x.t>s.b})[0];
  return[up?'Rising':'Falling',next?(next.hi?'high at ':'low at ')+hm(next.t):'']}
 
+/* Sunrise and sunset at Muizenberg in Cape Town hours, worked out here so they show even
+   when the forecast is down. The sun's upper edge on a flat horizon: hills are ignored. */
+function sun(date){
+ var R=Math.PI/180,lat=-34.108*R,lon=18.47,d=Math.round(Date.parse(date+'T12:00:00Z')/864e5-10957.5),j=d-lon/360,
+  M=(357.5291+0.98560028*j)*R,L=M+(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M)+282.9372)*R,
+  noon=14+24*(j-d+0.0053*Math.sin(M)-0.0069*Math.sin(2*L)),dec=Math.asin(Math.sin(L)*Math.sin(23.44*R)),
+  half=Math.acos((Math.sin(-0.833*R)-Math.sin(lat)*Math.sin(dec))/(Math.cos(lat)*Math.cos(dec)))/R/15;
+ return{up:noon-half,down:noon+half}}
+function sunText(date){var s=sun(date);return'Sunrise '+hm(s.up)+', sunset '+hm(s.down)}
+
 function draw(){
  var date=dstr(day),list=tides(date),S=SLOTS.map(function(s){return slot(s,date)}),n=now();
  $('b0').className=day?'':'on';$('b1').className=day?'on':'';
@@ -208,9 +220,9 @@ function draw(){
  S.forEach(function(o,i){if(rank[o.rate]===best)names.push(SLOTS[i].n.toLowerCase())});
  var who=day?'Tomorrow':'Today';
  $('sum').textContent=best===9?'The forecast is incomplete. Trying again shortly.':best===2?who+' looks rough all day.':names.length===3?who+' looks '+(best?'fair':'good')+' all day.':who+' is best in the '+names.join(' and ')+'.';
+ $('sun').textContent=sunText(date);
  drawTide(date,list);
- var sr=data.w&&data.w.daily,k='_'+MODELS[0],H=n.getUTCHours()+n.getUTCMinutes()/60,up=6,dn=20;
- if(sr&&sr['sunrise'+k]&&sr['sunrise'+k][0]){up=+sr['sunrise'+k][0].slice(11,13);dn=+sr['sunset'+k][0].slice(11,13)+1}
+ var H=n.getUTCHours()+n.getUTCMinutes()/60,today=sun(dstr(0)),up=today.up,dn=today.down+0.5;
  document.body.className=H<up||H>=dn?'night':'';
  status()}
 
@@ -230,7 +242,7 @@ function drawTide(date,list){
 var FULL={N:'north',NE:'north east',E:'east',SE:'south east',S:'south',SW:'south west',W:'west',NW:'north west'};
 function num(v,d){return ok(v)?String(+v.toFixed(d||0)):'unknown'}
 function report(){
- var date=dstr(day),list=tides(date),out=['Muizenberg beach report for '+nice(date)+'.',$('sum').textContent];
+ var date=dstr(day),list=tides(date),out=['Muizenberg beach report for '+nice(date)+'.',$('sum').textContent,sunText(date)+'.'];
  SLOTS.forEach(function(s){var o=slot(s,date),t=tideText(s,date,list);
   out.push(s.n+'. '+(o.rate==='No rating'?'No rating yet':o.rate+(o.why?', '+o.why:''))+'.');
   if(ok(o.wave))out.push('Waves about '+num(o.wave,1)+' metres.');
@@ -350,6 +362,7 @@ function command(said){
  if(city(t))return true;
  if(/birthday/.test(t)){show('family');speak(famReport('birthdays'));return true}
  if(/webcam|camera|\bcam\b/.test(t)){show('beach');$('cam').scrollIntoView();return true}
+ if(/sun ?(rise|set|up|down)/.test(t)){day=tom?1:0;show('beach');speak([(tom?'Tomorrow. ':'Today. ')+sunText(dstr(day))+'.']);return true}
  if(/beach|surf|swell|wave|wind|tide|water|weather|muizenberg/.test(t)){day=tom?1:0;show('beach');speak(report());return true}
  if(/calendar|family|event|plan|what'?s on|what is on|happening|today|tomorrow|week/.test(t)){show('family');speak(famReport(tom?'tomorrow':/week/.test(t)?'week':'today'));return true}
  return false}
