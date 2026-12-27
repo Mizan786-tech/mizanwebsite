@@ -156,6 +156,15 @@ body.night{background:#0b2238;color:#e9f4fa}.night .wall,.night #tide,.night .pa
 @keyframes wv{to{transform:translateX(-100px)}}@keyframes cl{to{transform:translateX(70px)}}@keyframes tw{from{opacity:.35}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.wv,.cl,.tw{animation:none}}
 @media(min-width:701px){#big{font-size:40px}#chips{max-width:620px}.tl,.tl.wide{flex:1 1 20%}}
+.go{display:block;padding:11px 14px 13px;margin:-6px 0 8px;font-weight:700;font-size:16px}
+.btn{display:inline-block;background:#0b2f45;color:#fff;font-weight:700;text-decoration:none;border-radius:22px;padding:10px 18px;margin:4px 6px 4px 0;min-height:44px}.night .btn{background:#fff;color:#0b2f45}
+#tmap{position:relative;background:#0b2f45;color:#fff;border-radius:14px;overflow:hidden;margin:10px 0 6px;padding:20px}#tmap.open{padding:0;height:70vh;min-height:420px;max-height:640px}
+#tmap iframe{width:100%;height:100%;border:0;display:block}#tmap .play{background:#c42d78;border-color:#c42d78;color:#fff;font-size:18px;margin:0 0 10px}#tmap p{margin:0}
+.sos{display:flex;align-items:center;background:#fff;color:#0b2f45;border-radius:16px;padding:12px 16px;margin:0 0 8px;text-decoration:none;box-shadow:0 1px 0 #c6dde6}.sos span{flex:1;padding-right:12px;line-height:1.3}.sos span b{display:block;font-size:18px}
+.sos strong{font-size:21px;white-space:nowrap;text-decoration:underline}.sos.big{background:#b3261e;color:#fff;box-shadow:none}.sos.big strong{font-size:30px}
+#crash{display:flex;margin:6px -8px 12px}#crash .pane{margin:0;flex:1}#crash .wide{flex:2}@media(max-width:700px){#crash{display:block}}
+.night .sos{background:#173c5a;color:#fff;box-shadow:none}.night .sos.big{background:#b3261e}
+#help .pane ol,#help .pane ul{margin:0;padding-left:26px}#help .pane li{padding:6px 0}#help .pane h3{font-size:18px;margin:14px 0 2px}#help .pane h3:first-of-type{margin-top:0}#board{display:block;width:100%;max-width:340px;margin:0 auto 8px}
 [hidden]{display:none!important}
 @media(max-width:700px){.pane{width:100%}#nextS{font-size:23px}#agenda{display:block}#cards>div{width:100%}#answer .big{font-size:28px}#heard{display:block;margin:4px 0}}
 @media(max-width:480px){button{padding-left:12px;padding-right:12px;font-size:15px}#askForm input{min-width:0}}
@@ -164,7 +173,7 @@ body.night{background:#0b2238;color:#e9f4fa}.night .wall,.night #tide,.night .pa
 <body>
 <div id="hero">
 <nav><div id="top"><div id="bar"><button id="menu" aria-expanded="false" aria-controls="list"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M3 5h18M3 12h18M3 19h18"/></svg><span id="menuT">Menu</span></button>
-<div id="list" hidden><button id="vBeach" class="on">Beach report</button><button id="vFamily">Family calendar</button><button id="vSalaah">Salaah, Hijri and moon</button><button id="vHalaal">Halaal and masjid nearby</button><button id="vCity">City services</button><button id="ears" aria-pressed="false">Hey Anas: off</button></div></div><button id="ask" aria-expanded="false" aria-controls="askForm">Ask</button><div id="clock"></div></div>
+<div id="list" hidden><button id="vBeach" class="on">Beach report</button><button id="vFamily">Family calendar</button><button id="vSalaah">Salaah, Hijri and moon</button><button id="vHalaal">Halaal and masjid nearby</button><button id="vCity">City services</button><button id="vHelp">Emergency</button><button id="ears" aria-pressed="false">Hey Anas: off</button></div></div><button id="ask" aria-expanded="false" aria-controls="askForm">Ask</button><div id="clock"></div></div>
 <form id="askForm" hidden><label for="q">Ask a question</label><div><input id="q" type="text" autocomplete="off" enterkeyhint="go" placeholder="Try: water leak"><button type="submit">Go</button></div></form>
 <span id="heard" role="status"></span>
 </nav>
@@ -186,6 +195,11 @@ body.night{background:#0b2238;color:#e9f4fa}.night .wall,.night #tide,.night .pa
   <div id="huts"></div>
   <section><h2 id="tideT">Tide</h2><svg id="tide" role="img" aria-label="Tide height through the day"></svg></section>
   <section id="best"><h2 id="bestT">Best beaches today</h2><div id="bestL"></div><p id="bestN" style="font-size:14px;margin:0"></p></section>
+  <section id="traffic"><h2 id="driveT">Traffic on the way</h2><p id="driveN" style="margin:0 0 6px"></p>
+    <a class="btn" id="goMaps" target="_blank" rel="noopener">Google Maps</a><a class="btn" id="goWaze" target="_blank" rel="noopener">Waze</a>
+    <p id="chappies" hidden>Chapman's Peak Drive closes often. <a href="https://www.chapmanspeakdrive.co.za/" target="_blank" rel="noopener">Check if it is open</a> before you use it.</p>
+    <div id="tmap"></div>
+    <p style="font-size:14px;margin:0">Map and cameras: <a href="https://www.i-traffic.co.za/map" target="_blank" rel="noopener">i-TRAFFIC by SANRAL</a>. News: <a href="https://x.com/CapeTownFreeway" target="_blank" rel="noopener">@CapeTownFreeway on X</a>. In a crash? <a href="#emergency">What to do and who to call</a>.</p></section>
   <section id="ten"><h2>Next 10 days</h2><p id="tenN">Tap a day for its full report.</p><div id="tenL"></div></section>
   <div class="two">
     <section id="camBox"><h2>Webcams</h2><div id="tabs"></div><div class="cam" id="cam"></div></section>
@@ -224,6 +238,21 @@ body.night{background:#0b2238;color:#e9f4fa}.night .wall,.night #tide,.night .pa
     <div class="pane"><h2>Month starts</h2><p>Moon sighting decides each month. Announced dates are picked up from the <a href="https://jamiatsa.org/blog/?category=moonsighting">moonsighting results</a> of Jamiatul Ulama South Africa for the United Ulama Council. If yours differs, move it by a day on this phone.</p><div id="fixes"></div><h2>Coming up</h2><div id="dates"></div></div>
   </div>
   <footer><span id="salSrc"></span> Follow your masjid for adhaan and jamaah times, and the official announcement for Ramadaan and both Eids.</footer>
+</main>
+<main id="help" hidden>
+  <div id="sosTop"></div>
+  <div id="crash">
+    <section class="pane wide"><h2>If you are in a crash</h2>
+      <h3>First</h3><ol><li>Be visible. Turn on your hazard lights.</li><li>Put the emergency triangle at least 45 metres behind the car, facing oncoming traffic. Watch for cars as you walk.</li><li>Check everyone in the car.</li></ol>
+      <h3>Get this ready</h3><ul><li>Where you are: blue marker board, or any other signs you see</li><li>How many vehicles, and what kind: car, motorbike, truck</li><li>Is the road blocked?</li><li>How many people are hurt or trapped</li><li>Any hazards or spills</li></ul>
+      <h3>Then</h3><ol start="4"><li>Call the emergency centre for the district you are in. It sends all the emergency services.</li><li>Wait for help to arrive.</li></ol></section>
+    <section class="pane"><h2>Say exactly where you are</h2>
+      <svg id="board" viewBox="0 0 340 170" role="img" aria-label="A blue marker board reading N1-5 and 32.4S: route N1, section 5, kilometre 32.4, direction S"><rect x="95" y="8" width="150" height="104" rx="8" fill="#1f6fc4"/><g fill="#fff" font-family="Arial,sans-serif" font-weight="700" font-size="42" text-anchor="middle"><text x="170" y="54">N1-5</text><text x="170" y="98">32.4S</text></g><path d="M166 112h8v52h-8z" fill="#7b8a92"/><g fill="currentColor" font-size="14" font-weight="700"><text x="86" y="44" text-anchor="end">Route</text><text x="254" y="44">Section</text><text x="86" y="90" text-anchor="end">Kilometre</text><text x="254" y="90">Direction</text></g></svg>
+      <p>Blue marker boards stand every 200 metres on national roads. Read out everything on the nearest one.</p></section>
+  </div>
+  <h2>Emergency centres, Western Cape</h2><div id="sosWC"></div>
+  <h2 style="margin-top:18px">Other emergency numbers</h2><div id="sosMore"></div>
+  <footer id="sosSrc"></footer>
 </main>
 <main id="city" hidden>
   <div id="answer" hidden></div>
@@ -405,8 +434,19 @@ function bestList(k){
 function drawBest(){
  $('best').hidden=day>1;if(day>1)return;var L=bestList(day),box=$('bestL');box.innerHTML='';$('bestT').textContent='Best beaches '+(day?'tomorrow':'today');
  L.forEach(function(o){var t=el('button','bb'),a=el('span');a.appendChild(el('b','',o.b.name));a.appendChild(document.createTextNode(o.s.n+': waves '+r(o.wave,1)+' m, wind '+r(o.wind)+' km/h, water '+r(o.sea)+'°C'));t.appendChild(a);t.appendChild(el('em','pill '+o.rate,o.rate));
-  t.onclick=function(){hush();toBeach(o.b);window.scrollTo(0,0)};box.appendChild(t)});
+  t.onclick=function(){hush();toBeach(o.b);window.scrollTo(0,0)};box.appendChild(t);var g=el('a','go','Traffic to '+o.b.name);g.href=mapsTo(o.b);g.target='_blank';g.rel='noopener';box.appendChild(g)});
  $('bestN').textContent=L.length?'Lightest wind, smallest waves and warmest water of our 17 beaches. The forecast cannot see every sheltered corner.':!day&&hour()>=18?'The beach day is over. Tap Tomorrow.':BEST.tried?'The beaches cannot be compared right now. Trying again later.':'Comparing 17 beaches…'}
+/* The drive. Google Maps and Waze start from where the phone is. The map is the one SANRAL offers for other sites
+   (i-traffic.co.za, Extras, Embedded Map); its terms do not allow copying its camera pictures or data. */
+function mapsTo(b){return'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(b.go)}
+function drawDrive(){
+ $('driveT').textContent='Traffic to '+BE.name;$('driveN').textContent='Usual way: '+BE.roads+'. For the driving time right now, open:';
+ $('goMaps').href=mapsTo(BE);$('goWaze').href='https://waze.com/ul?navigate=yes&q='+encodeURIComponent(BE.go);$('chappies').hidden=!BE.chappies;
+ var m=$('tmap');m.className='';m.innerHTML='';var g=el('button','play','Open traffic map and cameras');m.appendChild(g);
+ m.appendChild(el('p','','Road colours show the speed. Tap a camera to see its picture; tap a number to zoom in. The cameras are mostly on the freeways, not at the beaches.'));
+ g.onclick=function(){var f=document.createElement('iframe');f.title='Live traffic map with cameras, by SANRAL';f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+  f.src='https://www.i-traffic.co.za/Map/EmbeddedMap?&region=WC&layers=TrafficSpeeds,Cameras,Incidents,Closures,Construction&Zoom=11&Latitude='+((BE.lat-33.95)/2).toFixed(3)+'&Longitude='+((BE.lon+18.51)/2).toFixed(3);
+  m.innerHTML='';m.className='open';m.appendChild(f)}}
 function bestReport(){var L=bestList(day);if(!L.length)return['I cannot compare the beaches right now.'];
  return['The best beaches '+(day?'tomorrow':'today')+'.'].concat(L.map(function(o,i){return(i+1)+'. '+o.b.name+', in the '+o.s.n.toLowerCase()+'. '+o.rate+'. Waves '+num(o.wave,1)+' metres, wind '+num(o.wind)+', water '+num(o.sea)+' degrees.'}))}
 
@@ -485,7 +525,7 @@ function get(k){
 function load(){var D=stored(BE);if(!fresh(D,'w'))get('w');if(!fresh(D,'m'))get('m');loadBest()}
 function toBeach(b){waiting=null;if(b!==BE){BE=b;data=stored(b);load()}
  $('where').value=b.id;$('camBox').hidden=b.id!=='muizenberg';$('flags').hidden=!b.flags;$('noFlags').hidden=!!b.flags;$('summer').hidden=b.flags!=='summer';
- VIEWS.beach[1]=b.name+(/beach/i.test(b.name)?'':' beach');if(view==='beach')$('head').textContent=VIEWS.beach[1];if(b.id!=='muizenberg')cam();draw()}
+ VIEWS.beach[1]=b.name+(/beach/i.test(b.name)?'':' beach');if(view==='beach')$('head').textContent=VIEWS.beach[1];if(b.id!=='muizenberg')cam();drawDrive();draw()}
 /* Reads the report now, or as soon as a newly chosen beach has answered. */
 function sayBeach(ten){var what=function(){speak(ten?tenReport():report())};var D=stored(BE);if(D.wbusy||D.mbusy){if(!D.w||!D.m){hush();waiting=what;label('Loading');return}}what()}
 (function(){var g={};window.BEACHES.forEach(function(b){var o=document.createElement('option');o.value=b.id;o.textContent=b.name;
@@ -539,7 +579,7 @@ function famReport(k){
  var d=dstr(k==='tomorrow'?1:0),w=k==='tomorrow'?'tomorrow':'today';a=on(d);
  o.push(a.length?(k==='tomorrow'?'Tomorrow, ':'Today, ')+nice(d)+'.':'Nothing planned '+w+'.');
  return o.concat(a.map(function(e){return line(e,d)}))}
-var VIEWS={beach:['vBeach','Muizenberg beach'],family:['vFamily','Family calendar'],salaah:['vSalaah','Salaah times'],city:['vCity','City services, Ward 60']};
+var VIEWS={beach:['vBeach','Muizenberg beach'],family:['vFamily','Family calendar'],salaah:['vSalaah','Salaah times'],city:['vCity','City services, Ward 60'],help:['vHelp','Emergency']};
 function show(v){view=v;for(var k in VIEWS){$(k).hidden=k!==v;$(VIEWS[k][0]).className=k===v?'on':''}
  $('famBtns').hidden=v!=='family';$('salBtns').hidden=v!=='salaah';if(v==='salaah')drawSal();$('pick').hidden=$('now').hidden=v!=='beach';$('head').className=v==='beach'?'hid':'';$('head').textContent=VIEWS[v][1];
  if(v!=='beach')$('date').textContent=nice(dstr(0));draw();window.scrollTo(0,0)}
@@ -633,7 +673,8 @@ function findIssue(t){var hit=null;
  [true,false].forEach(function(first){CITY.groups.forEach(function(g){g.items.forEach(function(i){if(!hit&&!!i.first===first&&i.ask.test(t))hit={g:g,i:i}})})});return hit}
 function city(t){
  var C=CITY.contacts,c,h;
- if(/emergency|ambulance|\bfire\b|fire brigade/.test(t)){c=C.emergency;show('city');drawCity();answer('Emergency',c,c.note);speak(['For an emergency, call '+digits(c.num)+'.',c.note]);return true}
+ if(/\b(crash(ed)?|car accident|accident|broke(n)? down|breakdown)\b/.test(t)){show('help');speak(['Turn on your hazard lights.','Put the triangle at least 45 metres behind the car.','Check everyone.','Then call 1 1 2, or in Cape Town '+digits(C.emergency.num)+', and say where you are.']);return true}
+ if(/emergency|ambulance|\bfire\b|fire brigade|\bpolice\b|sea rescue|drowning/.test(t)){show('help');speak(['For an emergency, call 1 1 2 from a cellphone, or in Cape Town '+digits(C.emergency.num)+'.']);return true}
  h=findIssue(t);
  if(h){c=C[h.g.contact];show('city');drawCity(h.i);answer(h.i.name,c,'Target time: '+h.i.time+'.');
   speak(['For '+(h.i.say||h.i.name.toLowerCase())+', contact the '+c.name+' on '+digits(c.num)+'.','The target time is '+h.i.time+'.']);return true}
@@ -641,6 +682,9 @@ function city(t){
   c=C.city;show('city');drawCity();answer('Report an issue to the City',c);speak(['Call the '+c.name+' on '+digits(c.num)+', or tell me the problem, for example, water leak.']);return true}
  return false}
 drawCity();
+function drawHelp(){var E=window.EMERGENCY;
+ function row(c,big){var a=el('a','sos'+(big?' big':'')),s=el('span');s.appendChild(el('b','',c[0]));if(c[2])s.appendChild(document.createTextNode(c[2]));a.appendChild(s);a.appendChild(el('strong','',c[1]));a.href='tel:'+c[1].replace(/\s/g,'');return a}
+ [['sosTop',E.top,1],['sosWC',E.centres],['sosMore',E.more]].forEach(function(x){x[1].forEach(function(c){$(x[0]).appendChild(row(c,x[2]))})});$('sosSrc').textContent=E.source}
 
 /* Spoken commands: simple key words, heard by the browser's own speech service. */
 function command(said){
@@ -652,6 +696,7 @@ function command(said){
  if(salCommand(t,tom))return true;
  if(/birthday/.test(t)){show('family');speak(famReport('birthdays'));return true}
  var bm=window.BEACHES.filter(function(b){return b.ask.test(t)})[0];
+ if(/\btraffic\b|how (long|far).*(drive|get)|the drive to/.test(t)){if(bm)toBeach(bm);show('beach');$('traffic').scrollIntoView();speak(['Here is the way to '+BE.name+'. Usual way: '+BE.roads+'. Tap Google Maps for the driving time, or open the traffic map.']);return true}
  if(/webcam|camera|\bcam\b/.test(t)){toBeach(window.BEACHES[0]);show('beach');$('cam').scrollIntoView();return true}
  if(/best beach|which beach|what beach|where (should|can|must) we (swim|go)/.test(t)){day=tom||(hour()>=18&&!/today|now/.test(t))?1:0;show('beach');$('best').scrollIntoView();speak(bestReport());return true}
  if(/sun ?(rise|set|up|down)/.test(t)){if(bm)toBeach(bm);day=tom?1:0;show('beach');draw();speak([(tom?'Tomorrow. ':'Today. ')+sunText(dstr(day))+'.']);return true}
@@ -719,7 +764,7 @@ function menu(open){$('list').hidden=!open;$('menu').setAttribute('aria-expanded
 $('menu').onclick=function(e){e.stopPropagation();menu($('list').hidden)};
 document.addEventListener('click',function(e){if(e.target!==$('ears'))menu(false)});
 document.addEventListener('keydown',function(e){if((e.key==='Escape'||e.key==='Esc')&&!$('list').hidden){menu(false);$('menu').focus()}});
-$('ask').onclick=function(){var open=$('askForm').hidden;askBox(open);if(!open){if(rec)rec.abort();$('heard').textContent='';return}if(Rec)ask();else $('q').focus()};$('vBeach').onclick=function(){hush();show('beach')};$('vFamily').onclick=function(){hush();show('family')};$('vSalaah').onclick=function(){hush();hijOff=0;show('salaah')};$('vHalaal').onclick=function(){hush();location.href='/halaal/'};$('vCity').onclick=function(){hush();answer();drawCity();show('city')};
+$('ask').onclick=function(){var open=$('askForm').hidden;askBox(open);if(!open){if(rec)rec.abort();$('heard').textContent='';return}if(Rec)ask();else $('q').focus()};$('vBeach').onclick=function(){hush();show('beach')};$('vFamily').onclick=function(){hush();show('family')};$('vSalaah').onclick=function(){hush();hijOff=0;show('salaah')};$('vHalaal').onclick=function(){hush();location.href='/halaal/'};$('vHelp').onclick=function(){hush();show('help')};$('vCity').onclick=function(){hush();answer();drawCity();show('city')};
 if(earsOn&&Rec)setEars(true);
 $('setup').onsubmit=function(e){e.preventDefault();var u=$('link').value.replace(/\s/g,'');if(!u)return;fam={url:u};$('link').value='';$('setup').hidden=true;keep();drawFam();loadFam()};
 $('change').onclick=function(){$('setup').hidden=false;drawFam()};
@@ -738,9 +783,9 @@ document.addEventListener('visibilitychange',function(){if(document.hidden){left
 setInterval(function(){if(openedOn!==dstr(0))home();drawToday()},3e4);
 tick();setInterval(tick,5000);setInterval(loadWeb,18e5);setInterval(function(){if(view==='salaah')drawSal()},30000);setInterval(draw,3e5);setInterval(load,18e5);
 window.addEventListener('resize',draw);
-$('where').value=BE.id;draw();cam();load();loadWeb();
-/* The halaal page is a page of its own; its menu comes back here as /#family, /#salaah or /#city. */
-function fromHash(){var b={family:'vFamily',salaah:'vSalaah',city:'vCity'}[location.hash.slice(1)];if(b){history.replaceState(null,'','/');$(b).click()}}
+$('where').value=BE.id;draw();cam();drawDrive();drawHelp();load();loadWeb();
+/* The halaal page is a page of its own; its menu comes back here as /#family, /#salaah, /#city or /#emergency. */
+function fromHash(){var b={family:'vFamily',salaah:'vSalaah',city:'vCity',emergency:'vHelp'}[location.hash.slice(1)];if(b){history.replaceState(null,'','/');$(b).click()}}
 window.addEventListener('hashchange',fromHash);fromHash();
 })();
 </script>

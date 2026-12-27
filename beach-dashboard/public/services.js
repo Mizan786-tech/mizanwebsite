@@ -28,3 +28,9 @@ window.SERVICES={
   {name:'City parks',contact:'city',items:[
    {name:'Tree trimming around street lights',time:'14 days',ask:/\b(tree|branch).*lights?|lights?.*\b(tree|branch)/,first:true},
    {name:'Tree trimming',time:'110 days',ask:/(trim|cut|prune|overgrown|overhanging|fallen).*\b(tree|branch)|\b(tree|branch).*(trim|cut|prun|overgrown|overhanging|fallen)/}]}]};
+/* The Emergency page: [name, number, note]. Centres are from the SANRAL poster "Did you know"; checked 27 December 2026. */
+window.EMERGENCY={
+ top:[['Any emergency','112','Free from any cellphone'],['Cape Town','021 480 7700','From a landline: 107']],
+ centres:[['Cape Town Metro','021 480 7700'],['Cape Winelands','023 346 6000'],['Central Karoo','023 449 8000'],['Garden Route','044 805 5071'],['Overberg','028 212 9111'],['West Coast','022 433 8700']],
+ more:[['Sea rescue (NSRI)','087 094 9774','Someone in trouble in the water'],['Ambulance','10177'],['Police','10111'],['Mountain rescue','021 937 0300','Wilderness Search and Rescue'],['Poisons helpline','0861 555 777']],
+ source:'Crash steps, marker boards and emergency centres are from SANRAL\'s posters. Other numbers are from the Western Cape Government. The poster says six metres for the triangle; the road traffic regulations say at least 45, so that is what this page shows. This page opens without internet, but calls need signal. Checked 27 December 2026.'};
