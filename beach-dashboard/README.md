@@ -39,6 +39,8 @@ the calendar needs the function in `netlify/functions`.
 - Traffic: each beach in `beaches.js` has its usual roads and a name for Google Maps and Waze, which show live driving time.
   The traffic map with cameras is SANRAL's own embed (i-traffic.co.za, Extras, Embedded Map). Its terms forbid copying the
   camera pictures or data and linking to pages other than the home page and `/map`. For our own traffic list, ask SANRAL for an API key.
+- Water quality: `netlify/functions/water.mjs` reads the City's Beach Alerts results and notices, about once an hour. Its terms
+  allow personal, non-commercial use with credit, so keep the credit. Closed or twice-failed beaches are left out of Best beaches.
 - Emergency page: numbers are in `services.js`. Opens offline. Ask "emergency" or "we had a crash".
 - Installs on phones: Chrome on Android offers Install; on iPhone or iPad use Safari, Share,
   Add to Home Screen. Connect the calendar inside the installed app.

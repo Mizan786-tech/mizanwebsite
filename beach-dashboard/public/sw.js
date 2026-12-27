@@ -1,6 +1,6 @@
 // Lets the installed app open without a connection. It keeps only the page's own files:
 // never the calendar, the forecast or anything from another site.
-var CACHE = 'shell-5';
+var CACHE = 'shell-6';
 var FILES = ['/', '/webcams.js', '/services.js', '/beaches.js', '/moondata.js', '/salaah.js', '/scene.js', '/halaal/', '/halaal/data.js', '/fredoka.woff2', '/manifest.webmanifest', '/icons/192.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
